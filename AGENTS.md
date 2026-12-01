@@ -1,0 +1,4 @@
+- ./ is React frontend project, recommend skills: shadcn
+- ./server is TS backend project
+- respect to eslint.config.js
+- Use codegraph to speed up code exploration
