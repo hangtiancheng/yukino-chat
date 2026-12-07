@@ -6,11 +6,10 @@ import { type Tool, ToolRegistry, type ToolResult } from "@yukino.js/yukino";
 import { afterEach, describe, expect, it } from "vitest";
 
 import {
+  applyReadOnlyToolPolicy,
   assertPublicHttpUrl,
   containedPath,
   containReadTools,
-  createReadOnlyToolFilter,
-  FORK_DISALLOWED_TOOLS,
   isPathContained,
   patternEscapes,
 } from "../src/agent/read-only-tools.js";
@@ -47,10 +46,9 @@ afterEach(() => {
   }
 });
 
-describe("read-only tool filter", () => {
+describe("read-only registry policy", () => {
   it("allows read, interaction and task-board tools plus MCP tools", () => {
-    const filter = createReadOnlyToolFilter();
-    for (const name of [
+    const names = [
       "ReadFile",
       "Glob",
       "Grep",
@@ -64,14 +62,17 @@ describe("read-only tool filter", () => {
       "TaskOutput",
       "Goal",
       "mcp__server__tool",
-    ]) {
-      expect(filter(name), name).toBe(true);
+    ];
+    const registry = new ToolRegistry();
+    for (const name of names) registry.register(fakeTool(name, { output: "", isError: false }));
+    applyReadOnlyToolPolicy(registry, makeRoot());
+    for (const name of names) {
+      expect(registry.canInvoke(name, "direct"), name).toBe(true);
     }
   });
 
   it("denies every write, command and delegation tool", () => {
-    const filter = createReadOnlyToolFilter();
-    for (const name of [
+    const names = [
       "Bash",
       "PowerShell",
       "ComputerUse",
@@ -90,16 +91,15 @@ describe("read-only tool filter", () => {
       "InstallSkill",
       "TeamList",
       "LSP",
-    ]) {
-      expect(filter(name), name).toBe(false);
+    ];
+    const registry = new ToolRegistry();
+    registry.setPolicy({ codeModeEnabled: true });
+    for (const name of names) registry.register(fakeTool(name, { output: "", isError: false }));
+    applyReadOnlyToolPolicy(registry, makeRoot());
+    for (const name of names) {
+      expect(registry.canInvoke(name, "direct"), name).toBe(false);
+      expect(registry.canInvoke(name, "code-mode"), name).toBe(false);
     }
-  });
-
-  it("strips write and delegation tools from fork subagents", () => {
-    expect(FORK_DISALLOWED_TOOLS).toContain("Bash");
-    expect(FORK_DISALLOWED_TOOLS).toContain("WriteFile");
-    expect(FORK_DISALLOWED_TOOLS).toContain("Agent");
-    expect(FORK_DISALLOWED_TOOLS).not.toContain("ReadFile");
   });
 });
 

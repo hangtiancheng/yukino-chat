@@ -1,3 +1,4 @@
+import type { Question } from "@yukino.js/yukino";
 import { z } from "zod";
 
 export interface RpcNotification {
@@ -60,9 +61,5 @@ export interface PermissionRequestParams {
 
 export interface QuestionRequestParams {
   id: string;
-  questions: {
-    question: string;
-    options: { label: string; description?: string }[];
-    multiSelect: boolean;
-  }[];
+  questions: Question[];
 }

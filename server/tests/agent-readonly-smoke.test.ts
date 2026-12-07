@@ -5,10 +5,10 @@ import { join } from "node:path";
 import { createAgentSession } from "@yukino.js/yukino/sdk";
 import { describe, expect, it } from "vitest";
 
-import { containReadTools, createReadOnlyToolFilter } from "../src/agent/read-only-tools.js";
+import { applyReadOnlyToolPolicy } from "../src/agent/read-only-tools.js";
 
 /**
- * Assembly smoke: runs the real createRemoteAgent (no LLM calls — the client
+ * Assembly smoke: creates a real SDK session (no LLM calls — the client
  * is only constructed), applies the chat read-only policy, and verifies the
  * visible toolset, the workspace containment of the wrapped ReadFile, and the
  * command registry the chat dispatch relies on.
@@ -40,13 +40,9 @@ describe("read-only agent assembly", () => {
 
     const handle = session.runtime;
     try {
-      handle.toolFilter = createReadOnlyToolFilter();
-      containReadTools(handle.registry, workDir);
+      applyReadOnlyToolPolicy(handle.registry, workDir);
 
-      const visible = handle.registry.listVisibleToolNames(
-        "openai-compat",
-        handle.toolFilter ?? undefined,
-      );
+      const visible = handle.registry.listVisibleToolNames("openai-compat");
       for (const name of ["ReadFile", "Glob", "Grep", "WebFetch", "LoadSkill", "CodeMode"]) {
         expect(visible, name).toContain(name);
       }
@@ -61,6 +57,7 @@ describe("read-only agent assembly", () => {
         "EnterWorktree",
       ]) {
         expect(visible, name).not.toContain(name);
+        expect(handle.registry.canInvoke(name, "code-mode"), name).toBe(false);
       }
 
       const readFile = handle.registry.get("ReadFile");

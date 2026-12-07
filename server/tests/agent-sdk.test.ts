@@ -1,8 +1,15 @@
+import { randomUUID } from "node:crypto";
 import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import type { LLMClient, StreamEvent } from "@yukino.js/yukino";
-import { type AgentSession, createAgentSession } from "@yukino.js/yukino/sdk";
+import { wrapSystemReminder } from "@yukino.js/yukino";
+import {
+  type AgentSession,
+  createAgentSession,
+  type LLMClient,
+  type Message,
+  type StreamEvent,
+} from "@yukino.js/yukino/sdk";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { AgentRuntime } from "../src/agent/agent-runtime.js";
 import type { AgentStores } from "../src/agent/agent-stores.js";
@@ -17,7 +24,10 @@ afterEach(async () => {
   for (const release of cleanup.splice(0).reverse()) await release();
 });
 
-async function fixture(firstCall: StreamEvent[]) {
+async function fixture(
+  firstCall: StreamEvent[],
+  history: Message[] = [{ role: "user", content: "previous message" }],
+) {
   const directory = await mkdtemp(join(tmpdir(), "chat-sdk-"));
   let calls = 0;
   const client: LLMClient = {
@@ -56,7 +66,7 @@ async function fixture(firstCall: StreamEvent[]) {
     stores: {
       getOrCreateSession: async () => ({ id: "session-1" }),
       loadContext: async () => ({
-        messages: [{ role: "user", content: "previous message" }],
+        messages: history,
         activeSkills: [],
       }),
       saveContext,
@@ -144,11 +154,46 @@ describe("chat AgentSession integration", () => {
     await state.run("/clear");
     expect(state.sdk()?.runtime).not.toBe(old);
     expect(state.sdk()?.getMessages()).toEqual([]);
-    expect(state.sdk()?.runtime.toolFilter?.("Bash")).toBe(false);
-    expect(state.sdk()?.runtime.toolFilter?.("CodeMode")).toBe(true);
+    expect(state.sdk()?.runtime.registry.canInvoke("Bash", "code-mode")).toBe(false);
+    expect(state.sdk()?.runtime.registry.canInvoke("CodeMode", "direct")).toBe(true);
+    expect(state.saveContext).toHaveBeenLastCalledWith("session-1", [], []);
     expect(state.calls()).toBe(0);
     await state.run("Hello after clear");
     expect(state.calls()).toBe(1);
+  });
+
+  it("persists the SDK's compacted context before reporting completion", async () => {
+    const history: Message[] = Array.from({ length: 8 }, (_, index) => ({
+      role: index % 2 === 0 ? "user" : "assistant",
+      content: `Earlier message ${index}`,
+    }));
+    const state = await fixture([], history);
+    await state.run("/compact");
+    const messages = state.sdk()?.getMessages();
+    expect(messages?.[0]?.content).toContain("<summary>\nSDK reply\n</summary>");
+    expect(state.saveContext).toHaveBeenLastCalledWith("session-1", messages, []);
+    expect(state.messages.some((message) => message.method === "agent/compact")).toBe(true);
+  });
+
+  it("restores literal user and assistant text that resembles SDK reminders", async () => {
+    const userMessage: Message = {
+      role: "user",
+      content: wrapSystemReminder("user text"),
+      userInput: { id: randomUUID(), timestamp: Date.now() },
+    };
+    const assistantMessage: Message = {
+      role: "assistant",
+      content: wrapSystemReminder("assistant text"),
+    };
+    const state = await fixture(
+      [],
+      [
+        { role: "user", content: wrapSystemReminder("transient reminder") },
+        userMessage,
+        assistantMessage,
+      ],
+    );
+    expect(state.sdk()?.getMessages()).toEqual([userMessage, assistantMessage]);
   });
 
   it("cancels a pending SDK question and disposes the session", async () => {
@@ -166,6 +211,9 @@ describe("chat AgentSession integration", () => {
     ]);
     const running = state.run("Ask me");
     await vi.waitUntil(() => state.messages.some((message) => message.method === "question/ask"));
+    expect(
+      state.messages.find((message) => message.method === "question/ask")?.params,
+    ).toMatchObject({ questions: [{ question: "Choose?", allowCustomAnswer: true }] });
     state.runtime.cancel();
     await running;
     expect(state.runtime.isBusy()).toBe(false);

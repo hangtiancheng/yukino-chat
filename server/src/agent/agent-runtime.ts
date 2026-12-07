@@ -5,30 +5,33 @@ import {
   AgentEventLogger,
   type Command,
   type CommandContext,
+  compileToolPolicy,
   contentToText,
   type EventLogger,
   LoadSkillTool,
-  PermissionChecker,
-  type PermissionMode,
   parse as parseCommand,
-  type RunCallbacks,
   runFork,
   runInline,
   type SkillForkHost,
   type SkillHost,
+  SYSTEM_REMINDER_CLOSE,
+  SYSTEM_REMINDER_OPEN,
   spawnSubagent,
   wireSkillsToRegistry,
 } from "@yukino.js/yukino";
-import { type AgentSession, createAgentSession } from "@yukino.js/yukino/sdk";
+import {
+  type AgentSession,
+  createAgentSession,
+  type Message,
+  PermissionChecker,
+  type PermissionMode,
+  type PermissionRequestHandler,
+} from "@yukino.js/yukino/sdk";
 import { env } from "../config/env.js";
 import type { AgentStores } from "./agent-stores.js";
 import { EventAdapter } from "./event-adapter.js";
 import { InteractionBroker } from "./interaction-broker.js";
-import {
-  containReadTools,
-  createReadOnlyToolFilter,
-  FORK_DISALLOWED_TOOLS,
-} from "./read-only-tools.js";
+import { applyReadOnlyToolPolicy } from "./read-only-tools.js";
 import {
   type PermissionRequestParams,
   type QuestionRequestParams,
@@ -102,8 +105,7 @@ export class AgentRuntime {
    */
   private readonly eventLogger: AgentEventLogger;
 
-  private handlePromise: Promise<Handle> | null = null;
-  private handle: Handle | null = null;
+  private sessionPromise: Promise<AgentSession> | null = null;
   private sdkSession: AgentSession | null = null;
   private worker: Promise<void> | null = null;
   private disposal: Promise<void> | null = null;
@@ -130,15 +132,15 @@ export class AgentRuntime {
     this.stores = options.stores;
     this.sink = options.sink;
     this.createSession = options.createSession ?? createAgentSession;
-    this.permissionMode = normalizeMode(options.config.permissionMode);
+    this.permissionMode = options.config.permissionMode;
     this.describer = new PermissionChecker(this.workDir, this.permissionMode);
     this.eventLogger = new AgentEventLogger(consoleEventLogger(this.userId));
   }
 
-  private ensureReady(): Promise<Handle> {
+  private ensureReady(): Promise<AgentSession> {
     if (this.disposed) return Promise.reject(new Error("Runtime is disposed"));
-    if (this.handlePromise) return this.handlePromise;
-    this.handlePromise = (async () => {
+    if (this.sessionPromise) return this.sessionPromise;
+    const initialization = (async () => {
       const row = await this.stores.getOrCreateSession(this.userId, this.permissionMode);
       this.sessionId = row.id;
       await mkdir(this.workDir, { recursive: true });
@@ -155,37 +157,27 @@ export class AgentRuntime {
           mcp_servers: this.config.mcpServers,
           enable_memory: this.config.memoryEnabled,
           enable_coordinator_mode: false,
-          code_mode: this.config.codeMode ?? { mode: "on", inline_budget: 12000 },
+          code_mode: this.config.codeMode,
         },
         askUser: (questions, signal) => this.askUser(questions, signal),
         onPermissionRequest: this.makePermissionCallback(),
       });
-      this.sdkSession = session;
-      const handle = session.runtime;
-      this.handle = handle;
-      this.applyReadOnlyPolicy(handle);
-      await session.runHostOperation(async () => this.rehydrate(handle));
-      if (this.disposed) {
-        await session.dispose();
-        throw new Error("Runtime is disposed");
+      try {
+        this.applyReadOnlyPolicy(session.runtime);
+        await session.runHostOperation((runtime) => this.rehydrate(runtime));
+        if (this.disposed) throw new Error("Runtime is disposed");
+        this.sdkSession = session;
+        return session;
+      } catch (error) {
+        await session.dispose().catch(() => undefined);
+        throw error;
       }
-      return handle;
     })();
-    const initPromise = this.handlePromise;
-    // Do not cache a failed init: a transient provider/MCP error must not
-    // permanently brick this user's runtime. Reset so the next attach/dispatch
-    // retries (mirrors RemoteServer.ensureAgent, which clears its init promise
-    // in a finally). The catch also keeps the rejection from going unhandled.
-    void initPromise.catch(() => {
-      if (this.handlePromise === initPromise) {
-        const session = this.sdkSession;
-        this.sdkSession = null;
-        this.handlePromise = null;
-        this.handle = null;
-        void session?.dispose().catch(() => undefined);
-      }
+    this.sessionPromise = initialization;
+    void initialization.catch(() => {
+      this.sessionPromise = null;
     });
-    return this.handlePromise;
+    return initialization;
   }
 
   /**
@@ -195,20 +187,21 @@ export class AgentRuntime {
    * read-only-tools.ts for the isolation model).
    */
   private applyReadOnlyPolicy(handle: Handle): void {
-    handle.toolFilter = createReadOnlyToolFilter();
-    containReadTools(handle.registry, this.workDir);
+    applyReadOnlyToolPolicy(handle.registry, this.workDir);
     const catalog = handle.skillCatalog;
     if (!catalog) return;
     // The SDK registers LoadSkill with a fork host that spawns a
     // general-purpose subagent (write tools intact). Replace it so fork-mode
     // skills stay read-only like the rest of the chat agent.
-    handle.registry.unregister("LoadSkill");
-    handle.registry.register(
-      new LoadSkillTool(
-        catalog,
-        this.skillHost(handle),
-        this.buildForkHost(handle, null, this.makePermissionCallback()),
-      ),
+    handle.registry.replaceTools(
+      ["LoadSkill"],
+      [
+        new LoadSkillTool(
+          catalog,
+          this.skillHost(handle),
+          this.buildForkHost(handle, null, this.makePermissionCallback()),
+        ),
+      ],
     );
   }
 
@@ -226,9 +219,9 @@ export class AgentRuntime {
     }
   }
 
-  private async saveContext(handle: Handle) {
-    await this.stores.saveContext(this.sessionId, handle.conv.getMessages(), [
-      ...handle.activeSkills.keys(),
+  private async saveContext(session: AgentSession) {
+    await this.stores.saveContext(this.sessionId, session.getMessages(), [
+      ...session.runtime.activeSkills.keys(),
     ]);
   }
 
@@ -245,7 +238,7 @@ export class AgentRuntime {
     this.lastActivity = Date.now();
     let handle: Handle;
     try {
-      handle = await this.ensureReady();
+      handle = (await this.ensureReady()).runtime;
     } catch (err) {
       conn.send(rpcNotification("agent/error", { message: describeError(err) }));
       return;
@@ -337,9 +330,9 @@ export class AgentRuntime {
   }
 
   private async runTurn(job: PromptJob) {
-    let handle: Handle;
+    let session: AgentSession;
     try {
-      handle = await this.ensureReady();
+      session = await this.ensureReady();
     } catch (err) {
       await this.sink.saveAssistantText(
         this.userId,
@@ -350,19 +343,19 @@ export class AgentRuntime {
       return;
     }
 
-    this.refreshSkills(handle);
+    this.refreshSkills(session.runtime);
 
     // Remote parity: "/path/to/file" parses as no command (names never contain
     // "/") and must run as a plain user message, not an unknown-command error.
     if (job.content.startsWith("/") && parseCommand(job.content) !== null) {
-      await this.handleCommand(handle, job);
+      await this.handleCommand(session, job);
       return;
     }
-    await this.executeAgentTurn(handle, job, job.content);
+    await this.executeAgentTurn(session, job, job.content);
   }
 
   /** Streams one agent run (user message or command-produced prompt). */
-  private async executeAgentTurn(handle: Handle, job: PromptJob, runText: string) {
+  private async executeAgentTurn(session: AgentSession, job: PromptJob, runText: string) {
     this.streaming = true;
     this.turnStartedAt = Date.now();
     this.notifyAll("agent/run_start", { userMessageId: job.messageId });
@@ -370,8 +363,6 @@ export class AgentRuntime {
 
     const adapter = new EventAdapter(() => (Date.now() - this.turnStartedAt) / 1000);
     this.activeAdapter = adapter;
-    const session = this.sdkSession;
-    if (!session) throw new Error("Agent session is unavailable");
     try {
       await runSessionTurn(session, runText, async (event) => {
         this.eventLogger.onEvent(event);
@@ -390,7 +381,7 @@ export class AgentRuntime {
     } finally {
       this.activeAdapter = null;
       this.streaming = false;
-      await this.saveContext(handle);
+      await this.saveContext(session);
     }
   }
 
@@ -410,7 +401,8 @@ export class AgentRuntime {
    * all come from handle.cmdRegistry; only the chat-applicable subset is
    * executed, everything else gets a friendly rejection.
    */
-  private async handleCommand(handle: Handle, job: PromptJob) {
+  private async handleCommand(session: AgentSession, job: PromptJob) {
+    const handle = session.runtime;
     const parsed = parseCommand(job.content);
     if (!parsed) {
       this.notifyAll("agent/error", {
@@ -446,16 +438,16 @@ export class AgentRuntime {
         return;
       }
       case "local_ui":
-        await this.handleLocalUiCommand(handle, name, args);
+        await this.handleLocalUiCommand(session, name, args);
         return;
       case "prompt": {
         const prompt = cmd.handler(this.buildCommandContext(handle, args));
         if (prompt.trim() === "") return;
-        await this.executeAgentTurn(handle, job, prompt);
+        await this.executeAgentTurn(session, job, prompt);
         return;
       }
       case "skill_fork":
-        await this.handleSkillFork(handle, name, args, job);
+        await this.handleSkillFork(session, name, args, job);
         return;
     }
   }
@@ -508,32 +500,29 @@ export class AgentRuntime {
     ].join("\n");
   }
 
-  private async handleLocalUiCommand(handle: Handle, name: string, args: string) {
+  private async handleLocalUiCommand(session: AgentSession, name: string, args: string) {
     switch (name) {
       case "clear": {
-        await this.sdkSession?.newSession({ persist: false });
-        if (this.sdkSession) {
-          this.handle = this.sdkSession.runtime;
-          this.handlePromise = Promise.resolve(this.handle);
-          this.applyReadOnlyPolicy(this.handle);
-          handle = this.handle;
+        const previousRuntime = session.runtime;
+        try {
+          await session.newSession();
+        } finally {
+          if (!session.isDisposed && session.runtime !== previousRuntime) {
+            this.applyReadOnlyPolicy(session.runtime);
+          }
         }
-        await this.saveContext(handle);
+        await this.saveContext(session);
         this.notifyAll("session/context_cleared");
         return;
       }
       case "compact": {
-        try {
-          const result = await this.sdkSession?.compact(args);
-          if (!result) return;
-          this.notifyAll("agent/compact", { message: result.message });
-        } catch (err) {
-          this.notifyAll("agent/error", { message: describeError(err) });
-        }
+        const result = await session.compact(args);
+        if (result.compacted) await this.saveContext(session);
+        this.notifyAll("agent/compact", { message: result.message });
         return;
       }
       case "skills": {
-        const skills = handle.skillCatalog?.list() ?? [];
+        const skills = session.runtime.skillCatalog?.list() ?? [];
         const message =
           skills.length === 0
             ? "No skills found."
@@ -552,11 +541,7 @@ export class AgentRuntime {
       args,
       permissionMode: () => this.permissionMode,
       tokenCount: () => [this.lastUsage.inputTokens, this.lastUsage.outputTokens],
-      toolCount: () =>
-        handle.registry.listVisibleToolNames(
-          handle.client.protocol ?? "anthropic",
-          handle.toolFilter ?? undefined,
-        ).length,
+      toolCount: () => handle.registry.listVisibleToolNames(handle.client.protocol).length,
       memoryList: () =>
         handle.memoryEnabled ? handle.memoryManager.getMemories().map((m) => m.name) : [],
       model: handle.provider.model,
@@ -593,17 +578,17 @@ export class AgentRuntime {
   private buildForkHost(
     handle: Handle,
     meta: { name: string; description: string; model?: string } | null,
-    onPermissionRequest: RunCallbacks["onPermissionRequest"],
+    onPermissionRequest: PermissionRequestHandler,
   ): SkillForkHost {
+    const allows = compileToolPolicy(handle.registry.getPolicy());
     const definition: AgentDefinition = {
       name: meta?.name ?? "skill",
       description: meta?.description ?? "Read-only skill subagent for the chat agent",
       ...(meta?.model ? { model: meta.model } : {}),
       tools: handle.registry
         .listTools()
-        .filter((tool) => createReadOnlyToolFilter()(tool.name))
+        .filter((tool) => allows(tool.name))
         .map((tool) => tool.name),
-      disallowedTools: [...FORK_DISALLOWED_TOOLS],
     };
     return {
       activateSkill: (name, body) => {
@@ -630,6 +615,7 @@ export class AgentRuntime {
           {
             abortSignal,
             background: false,
+            persist: false,
             onPermissionRequest: context?.onPermissionRequest ?? onPermissionRequest,
           },
         ),
@@ -637,7 +623,8 @@ export class AgentRuntime {
   }
 
   /** Runs a fork-mode skill command in a read-only subagent. */
-  private async handleSkillFork(handle: Handle, name: string, args: string, job: PromptJob) {
+  private async handleSkillFork(session: AgentSession, name: string, args: string, job: PromptJob) {
+    const handle = session.runtime;
     const skill = handle.skillCatalog?.get(name);
     if (!skill) {
       this.notifyAll("agent/error", { message: `Skill not found: ${name}` });
@@ -652,10 +639,9 @@ export class AgentRuntime {
     this.notifyAll("agent/system", { message: `Running skill "${name}" in fork mode…` });
     try {
       const forkHost = this.buildForkHost(handle, skill.meta, this.makePermissionCallback());
-      const result = await this.sdkSession?.runHostOperation(async (_runtime, signal) =>
+      const result = await session.runHostOperation(async (_runtime, signal) =>
         runFork(skill, args, forkHost, AbortSignal.any([signal, controller.signal])),
       );
-      if (result === undefined) throw new Error("Agent session is unavailable");
       const text = result.trim();
       if (text !== "") {
         this.notifyAll("agent/stream_text", { text });
@@ -677,13 +663,13 @@ export class AgentRuntime {
     } finally {
       this.forkController = null;
       this.streaming = false;
-      await this.saveContext(handle);
+      await this.saveContext(session);
     }
   }
 
   /* ------------------------------- interactions ------------------------------- */
 
-  private makePermissionCallback(): RunCallbacks["onPermissionRequest"] {
+  private makePermissionCallback(): PermissionRequestHandler {
     return async (toolName, args, decision, _toolCallId, signal, source) => {
       // Remote-parity description: subagent source + rule reason + tool action.
       const parts: string[] = [];
@@ -744,10 +730,10 @@ export class AgentRuntime {
 
   private async disposeResources(): Promise<void> {
     try {
-      await this.handlePromise?.catch(() => null);
-      await this.sdkSession?.abort("all").catch(() => undefined);
+      const session = await this.sessionPromise?.catch(() => null);
+      await session?.abort("all").catch(() => undefined);
       await this.worker;
-      if (this.handle) await this.saveContext(this.handle);
+      if (session) await this.saveContext(session);
     } finally {
       try {
         await this.sdkSession?.dispose();
@@ -774,20 +760,15 @@ function safeSegment(userId: string): string {
   return cleaned === "" ? "anonymous" : cleaned;
 }
 
-function normalizeMode(mode: string): PermissionMode {
-  const known: PermissionMode[] = ["default", "acceptEdits", "plan", "bypassPermissions"];
-  return known.includes(mode as PermissionMode) ? (mode as PermissionMode) : "default";
-}
-
-function isWrappedSystemReminder(message: ConversationMessage): boolean {
-  const content = message.content;
-  if (typeof content !== "string") return false;
-  return content.startsWith("<system-reminder>") && content.includes("</system-reminder>");
-}
-
-interface ConversationMessage {
-  role: string;
-  content: unknown;
+function isWrappedSystemReminder(message: Message): boolean {
+  return (
+    message.role === "user" &&
+    !message.userInput &&
+    !message.toolResults?.length &&
+    typeof message.content === "string" &&
+    message.content.startsWith(`${SYSTEM_REMINDER_OPEN}\n`) &&
+    message.content.endsWith(`\n${SYSTEM_REMINDER_CLOSE}`)
+  );
 }
 
 function describeError(err: unknown): string {

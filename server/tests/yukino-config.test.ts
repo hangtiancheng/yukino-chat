@@ -73,6 +73,25 @@ describe("chat SDK configuration", () => {
       codeMode: { mode: "on", inline_budget: 8000 },
     });
   });
+  it("inherits chat settings when both provider URL and model are overridden", async () => {
+    expect(
+      resolveAgentConfig(
+        await settings({
+          YUKINO_AI_BASE_URL: "https://env.example",
+          YUKINO_AI_MODEL: "env-model",
+        }),
+      ),
+    ).toMatchObject({
+      provider: {
+        name: "ds-openai",
+        base_url: "https://env.example",
+        model: "env-model",
+        api_key: "fixture-key",
+      },
+      codeMode: { mode: "only", inline_budget: 8000 },
+      memoryEnabled: false,
+    });
+  });
   it("reports an unknown provider", async () => {
     const config = await settings({ YUKINO_AI_PROVIDER: "missing" });
     expect(() => resolveAgentConfig(config)).toThrow("Yukino provider not found: missing");

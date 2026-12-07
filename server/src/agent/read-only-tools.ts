@@ -5,8 +5,8 @@
  * workspace (.yukino/chat/<uid>), and this module makes sure the agent cannot
  * reach outside it:
  *
- * - READ_ONLY_TOOLS gates which tools the model sees and may execute (the
- *   Agent applies the filter to both the advertised schemas and every call).
+ * - The SDK registry applies the allowlist to tool discovery and invocation,
+ *   including CodeMode and MCP dispatch.
  *   Write/command tools (Bash, EditFile, WriteFile, worktree, teams, subagent
  *   spawning, plan-mode control) are excluded entirely.
  * - containReadTools() wraps the path-based read tools so ReadFile/Glob/Grep
@@ -15,9 +15,7 @@
  *   reach another user's workspace or host files (~/.yukino/config.yaml).
  * - WebFetch is guarded by a public-address check (blocks loopback, private,
  *   link-local and reserved ranges, including DNS-resolved ones).
- * - FORK_DISALLOWED_TOOLS strips the same write/command tools from fork-mode
- *   skill subagents, so delegation is not a write escape hatch. Subagents
- *   reuse the wrapped registry, inheriting the path containment.
+ * - Skill forks borrow tools from the same registry and inherit their guards.
  */
 import { lookup } from "node:dns/promises";
 import { realpathSync } from "node:fs";
@@ -28,6 +26,7 @@ import { basename, dirname, isAbsolute, join, relative, resolve } from "node:pat
 import {
   asErrorString,
   isPublicIpAddress,
+  MCP_TOOL_PREFIX,
   type Tool,
   type ToolRegistry,
   type ToolResult,
@@ -48,9 +47,9 @@ import {
  *
  * McpCall reports category "command" but is the only way to invoke MCP tools,
  * so it is kept; MCP invocations stay gated by the permission broker. MCP tools
- * (mcp__*) pass the filter through the prefix rule below.
+ * (mcp__*) match the registry's wildcard allowlist entry.
  */
-const READ_ONLY_TOOLS: ReadonlySet<string> = new Set([
+const READ_ONLY_TOOLS = [
   "CodeMode",
   // File / code inspection (path-contained by containReadTools).
   "ReadFile",
@@ -70,31 +69,13 @@ const READ_ONLY_TOOLS: ReadonlySet<string> = new Set([
   "TodoWrite",
   "TaskOutput",
   "Goal",
-]);
+  `${MCP_TOOL_PREFIX}*`,
+] as const;
 
-const MCP_TOOL_PREFIX = "mcp__";
-
-export function createReadOnlyToolFilter(): (name: string) => boolean {
-  return (name) => READ_ONLY_TOOLS.has(name) || name.startsWith(MCP_TOOL_PREFIX);
+export function applyReadOnlyToolPolicy(registry: ToolRegistry, root: string): void {
+  registry.setPolicy({ ...registry.getPolicy(), role: "readonly", allowlist: READ_ONLY_TOOLS });
+  containReadTools(registry, root);
 }
-
-/** Write/command tools stripped from fork-mode skill subagent definitions. */
-export const FORK_DISALLOWED_TOOLS: readonly string[] = [
-  "Bash",
-  "PowerShell",
-  "ComputerUse",
-  "EditFile",
-  "WriteFile",
-  "EnterPlanMode",
-  "ExitPlanMode",
-  "EnterWorktree",
-  "ExitWorktree",
-  "Agent",
-  "TeamCreate",
-  "TeamDelete",
-  "SendMessage",
-  "TaskStop",
-];
 
 /* ------------------------------ path containment ------------------------------ */
 
@@ -145,23 +126,18 @@ export function patternEscapes(pattern: string): boolean {
 type Guard = (args: Record<string, unknown>) => Promise<ToolResult | null> | ToolResult | null;
 
 function guarded(tool: Tool, guard: Guard): Tool {
-  const wrapped: Tool = {
+  return {
     name: tool.name,
     description: tool.description,
     category: tool.category,
-    schema: () => tool.schema(),
+    deferred: tool.deferred,
+    parameters: tool.parameters?.bind(tool),
+    schema: tool.schema.bind(tool),
+    isAvailable: tool.isAvailable?.bind(tool),
+    isConcurrencySafe: tool.isConcurrencySafe?.bind(tool),
+    permissionArguments: tool.permissionArguments?.bind(tool),
     execute: async (ctx, args) => (await guard(args)) ?? tool.execute(ctx, args),
   };
-  if (tool.deferred !== undefined) wrapped.deferred = tool.deferred;
-  if (tool.isConcurrencySafe) {
-    wrapped.isConcurrencySafe = (args) => tool.isConcurrencySafe?.(args) ?? false;
-  }
-  if (tool.dispose) {
-    wrapped.dispose = async () => {
-      await tool.dispose?.();
-    };
-  }
-  return wrapped;
 }
 
 /** Path arguments that must stay inside the workspace, per tool. */
@@ -220,42 +196,46 @@ export function containReadTools(registry: ToolRegistry, root: string): void {
     const tool = registry.get(name);
     if (!tool) continue;
     const patternArgs = PATTERN_ARGS[name] ?? [];
-    registry.unregister(name);
-    registry.register(
-      guarded(tool, (args) => {
-        for (const key of pathArgs) {
-          const raw = args[key];
-          if (typeof raw !== "string" || raw === "") continue;
-          if (containedPath(root, raw) === null) return denyOutsideWorkspace(name, raw);
-        }
-        for (const key of patternArgs) {
-          const raw = args[key];
-          if (typeof raw === "string" && patternEscapes(raw)) {
-            return denyOutsideWorkspace(name, raw);
+    registry.replaceTools(
+      [name],
+      [
+        guarded(tool, (args) => {
+          for (const key of pathArgs) {
+            const raw = args[key];
+            if (typeof raw !== "string" || raw === "") continue;
+            if (containedPath(root, raw) === null) return denyOutsideWorkspace(name, raw);
           }
-        }
-        return null;
-      }),
+          for (const key of patternArgs) {
+            const raw = args[key];
+            if (typeof raw === "string" && patternEscapes(raw)) {
+              return denyOutsideWorkspace(name, raw);
+            }
+          }
+          return null;
+        }),
+      ],
     );
   }
 
   const webFetch = registry.get("WebFetch");
   if (webFetch) {
-    registry.unregister("WebFetch");
-    registry.register(
-      guarded(webFetch, async (args) => {
-        const url = args.url;
-        if (typeof url !== "string" || url === "") return null;
-        try {
-          await assertPublicHttpUrl(url);
-          return null;
-        } catch (err) {
-          return {
-            output: `Error: cannot fetch ${url} — ${asErrorString(err)}`,
-            isError: true,
-          };
-        }
-      }),
+    registry.replaceTools(
+      ["WebFetch"],
+      [
+        guarded(webFetch, async (args) => {
+          const url = args.url;
+          if (typeof url !== "string" || url === "") return null;
+          try {
+            await assertPublicHttpUrl(url);
+            return null;
+          } catch (err) {
+            return {
+              output: `Error: cannot fetch ${url} — ${asErrorString(err)}`,
+              isError: true,
+            };
+          }
+        }),
+      ],
     );
   }
 }

@@ -1,4 +1,4 @@
-import type { Message } from "@yukino.js/yukino";
+import type { Message } from "@yukino.js/yukino/sdk";
 import type { PrismaDB } from "../database/prisma.js";
 
 interface AgentSessionRow {
