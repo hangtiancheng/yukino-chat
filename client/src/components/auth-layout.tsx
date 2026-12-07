@@ -19,7 +19,7 @@ export function AuthLayout({ children }: { children: ReactNode }) {
           transition={{ duration: 7, repeat: Infinity, ease: "easeInOut" }}
         />
         <motion.div
-          className="bg-primary/5 absolute -right-24 -bottom-40 size-[28rem] rounded-full blur-3xl"
+          className="bg-primary/5 absolute -right-24 -bottom-40 size-112 rounded-full blur-3xl"
           animate={{ scale: [1, 1.1, 1], opacity: [0.5, 0.8, 0.5] }}
           transition={{
             duration: 9,

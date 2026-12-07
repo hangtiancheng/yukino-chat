@@ -84,7 +84,7 @@ export function ContactDetailDialog({
               <Linkify
                 as="p"
                 options={linkOptions}
-                className="text-foreground mt-1 break-words"
+                className="text-foreground mt-1 wrap-break-word"
               >
                 {freeText || "—"}
               </Linkify>
