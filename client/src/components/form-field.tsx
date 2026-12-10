@@ -40,7 +40,7 @@ export function FormField({
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -4 }}
             transition={{ duration: 0.15 }}
-            className="text-destructive text-xs"
+            className="text-xs text-destructive"
           >
             {message}
           </motion.p>

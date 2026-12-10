@@ -51,7 +51,7 @@ function VirtualPicker({
 
   if (rows.length === 0) {
     return (
-      <p className="text-muted-foreground py-6 text-center text-sm">
+      <p className="py-6 text-center text-sm text-muted-foreground">
         {emptyLabel}
       </p>
     );
@@ -69,7 +69,7 @@ function VirtualPicker({
           return (
             <div
               key={row.id}
-              className="border-border hover:bg-accent/50 absolute top-0 left-0 flex w-full cursor-pointer items-center justify-between gap-2 border-b px-2 transition-colors"
+              className="absolute top-0 left-0 flex w-full cursor-pointer items-center justify-between gap-2 border-b border-border px-2 transition-colors hover:bg-accent/50"
               style={{
                 height: item.size,
                 transform: `translateY(${item.start}px)`,
@@ -83,11 +83,11 @@ function VirtualPicker({
                     {row.name.charAt(0).toUpperCase() || "?"}
                   </AvatarFallback>
                 </Avatar>
-                <span className="text-foreground truncate text-sm">
+                <span className="truncate text-sm text-foreground">
                   {row.name}
                 </span>
                 {row.note && (
-                  <span className="text-muted-foreground shrink-0 text-xs">
+                  <span className="shrink-0 text-xs text-muted-foreground">
                     {row.note}
                   </span>
                 )}

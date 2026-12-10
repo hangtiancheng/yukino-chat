@@ -33,7 +33,7 @@ function InfoLine({ label, value }: { label: string; value: string }) {
   return (
     <div className="grid grid-cols-[5rem_minmax(0,1fr)] gap-3 py-2.5 sm:grid-cols-[6rem_minmax(0,1fr)]">
       <span className="text-muted-foreground">{label}</span>
-      <span className="text-foreground min-w-0 wrap-anywhere">
+      <span className="min-w-0 wrap-anywhere text-foreground">
         {value || "—"}
       </span>
     </div>
@@ -114,28 +114,28 @@ export default function OwnInfo() {
   return (
     <>
       {/* Contacts rail is desktop-only; on mobile the profile fills the pane. */}
-      <div className="border-border bg-card hidden min-h-0 w-64 shrink-0 overflow-hidden border-r md:block lg:w-80">
+      <div className="hidden min-h-0 w-64 shrink-0 overflow-hidden border-r border-border bg-card md:block lg:w-80">
         <ContactSidebar />
       </div>
 
-      <div className="bg-muted/20 flex min-h-0 min-w-0 flex-1 overflow-y-auto overscroll-contain p-4 sm:p-6">
-        <div className="bg-card border-border m-auto w-full max-w-xl shrink-0 rounded-2xl border p-5 shadow-sm sm:p-8">
+      <div className="flex min-h-0 min-w-0 flex-1 overflow-y-auto overscroll-contain bg-muted/20 p-4 sm:p-6">
+        <div className="m-auto w-full max-w-xl shrink-0 rounded-2xl border border-border bg-card p-5 shadow-sm sm:p-8">
           <div className="mb-6 flex min-w-0 items-center gap-4">
-            <Avatar className="ring-primary/20 ring-offset-card size-16 shrink-0 rounded-2xl ring-2 ring-offset-4 sm:size-20">
+            <Avatar className="size-16 shrink-0 rounded-2xl ring-2 ring-primary/20 ring-offset-4 ring-offset-card sm:size-20">
               <AvatarImage src={me.avatar || undefined} alt={me.nickname} />
               <AvatarFallback className="text-2xl">
                 {me.nickname.charAt(0).toUpperCase() || "?"}
               </AvatarFallback>
             </Avatar>
             <div className="min-w-0">
-              <p className="text-muted-foreground mb-1 text-xs">My profile</p>
+              <p className="mb-1 text-xs text-muted-foreground">My profile</p>
               <h1 className="text-xl font-semibold wrap-anywhere">
                 {me.nickname}
               </h1>
             </div>
           </div>
 
-          <div className="text-foreground divide-border divide-y text-sm">
+          <div className="divide-y divide-border text-sm text-foreground">
             <InfoLine label="User ID" value={me.uuid} />
             <InfoLine label="Phone" value={me.telephone} />
             <InfoLine label="Email" value={me.email} />
@@ -283,7 +283,7 @@ export default function OwnInfo() {
                 <div
                   {...getRootProps()}
                   className={cn(
-                    "border-border hover:bg-accent/40 flex cursor-pointer items-center gap-3 rounded-md border border-dashed px-3 py-3 transition-colors",
+                    "flex cursor-pointer items-center gap-3 rounded-md border border-dashed border-border px-3 py-3 transition-colors hover:bg-accent/40",
                     isDragActive && "border-primary bg-primary/5",
                   )}
                 >
@@ -297,9 +297,9 @@ export default function OwnInfo() {
                       <AvatarFallback>?</AvatarFallback>
                     </Avatar>
                   ) : (
-                    <ImageUp className="text-muted-foreground size-5" />
+                    <ImageUp className="size-5 text-muted-foreground" />
                   )}
-                  <span className="text-muted-foreground truncate text-xs">
+                  <span className="truncate text-xs text-muted-foreground">
                     {avatarFile
                       ? avatarFile.name
                       : "Drop an image here, or click to choose one"}

@@ -25,8 +25,8 @@ initTheme();
 createRoot(document.getElementById("root")!).render(
   <ReactErrorBoundary
     fallback={
-      <div className="bg-background safe-pt safe-pb flex min-h-dvh items-center justify-center">
-        <p className="text-muted-foreground text-center">
+      <div className="flex min-h-dvh items-center justify-center bg-background safe-pt safe-pb">
+        <p className="text-center text-muted-foreground">
           Something went wrong
         </p>
       </div>

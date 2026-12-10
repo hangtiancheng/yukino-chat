@@ -65,7 +65,7 @@ export function ApplyListDialog({
         </DialogHeader>
 
         {applies.length === 0 ? (
-          <p className="text-muted-foreground py-4 text-center text-sm">
+          <p className="py-4 text-center text-sm text-muted-foreground">
             {isPending ? "Loading…" : emptyLabel}
           </p>
         ) : (
@@ -79,14 +79,14 @@ export function ApplyListDialog({
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, height: 0 }}
                   transition={{ duration: 0.18 }}
-                  className="border-border flex flex-col items-stretch justify-between gap-2 border-b py-3 sm:flex-row sm:items-center"
+                  className="flex flex-col items-stretch justify-between gap-2 border-b border-border py-3 sm:flex-row sm:items-center"
                 >
                   <div className="flex min-w-0 items-center gap-2">
-                    <span className="text-foreground truncate text-sm">
+                    <span className="truncate text-sm text-foreground">
                       {apply.contact_name || apply.user_id}
                     </span>
                     {apply.message && (
-                      <span className="text-muted-foreground truncate text-xs">
+                      <span className="truncate text-xs text-muted-foreground">
                         ({apply.message})
                       </span>
                     )}
@@ -108,7 +108,7 @@ export function ApplyListDialog({
                     <Button
                       size="sm"
                       variant="ghost"
-                      className="text-muted-foreground px-2 text-xs"
+                      className="px-2 text-xs text-muted-foreground"
                       disabled={resolve.isPending}
                       onClick={() =>
                         resolve.mutate({
@@ -123,7 +123,7 @@ export function ApplyListDialog({
                       <Button
                         size="sm"
                         variant="ghost"
-                        className="text-destructive px-2 text-xs"
+                        className="px-2 text-xs text-destructive"
                         disabled={resolve.isPending}
                         onClick={() =>
                           resolve.mutate({

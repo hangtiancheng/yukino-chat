@@ -62,7 +62,7 @@ const STATUS_STYLE: Record<DashboardStatus, string> = {
 
 function StatusBadge({ status }: { status: DashboardStatus }) {
   return (
-    <span className="text-muted-foreground flex items-center gap-1.5 text-xs">
+    <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
       <motion.span
         className={`size-2 rounded-full ${STATUS_STYLE[status]}`}
         animate={
@@ -97,13 +97,13 @@ export default function Dashboard() {
   );
 
   return (
-    <div className="app-viewport bg-background flex flex-col gap-3 overflow-hidden p-3 pt-[max(0.75rem,env(safe-area-inset-top))] pr-[max(0.75rem,env(safe-area-inset-right))] pb-[max(0.75rem,env(safe-area-inset-bottom))] pl-[max(0.75rem,env(safe-area-inset-left))] sm:p-6">
+    <div className="app-viewport flex flex-col gap-3 overflow-hidden bg-background p-3 pt-[max(0.75rem,env(safe-area-inset-top))] pr-[max(0.75rem,env(safe-area-inset-right))] pb-[max(0.75rem,env(safe-area-inset-bottom))] pl-[max(0.75rem,env(safe-area-inset-left))] sm:p-6">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
           <h1 className="text-base font-semibold sm:text-lg">
             Cache Dashboard
           </h1>
-          <span className="text-muted-foreground text-xs tabular-nums">
+          <span className="text-xs text-muted-foreground tabular-nums">
             <NumberFlow value={rows.length} /> entries across {groups.length}{" "}
             groups
           </span>
@@ -131,7 +131,7 @@ export default function Dashboard() {
 
       <div
         ref={scrollRef}
-        className="border-border min-h-0 flex-1 overflow-y-auto rounded-md border"
+        className="min-h-0 flex-1 overflow-y-auto rounded-md border border-border"
       >
         <Table>
           <TableHeader>
@@ -162,7 +162,7 @@ export default function Dashboard() {
                     {formatSize(row.size)}
                   </TableCell>
                   <TableCell className="tabular-nums">{row.level}</TableCell>
-                  <TableCell className="text-muted-foreground text-xs">
+                  <TableCell className="text-xs text-muted-foreground">
                     {formatExpire(row.expire_at)}
                   </TableCell>
                   <TableCell>
@@ -170,7 +170,7 @@ export default function Dashboard() {
                       variant="ghost"
                       size="icon"
                       aria-label={`Delete ${row.key}`}
-                      className="text-destructive size-7"
+                      className="size-7 text-destructive"
                       onClick={() =>
                         useDashboardStore
                           .getState()
@@ -191,7 +191,7 @@ export default function Dashboard() {
           </TableBody>
         </Table>
         {rows.length === 0 && (
-          <p className="text-muted-foreground p-6 text-center text-sm">
+          <p className="p-6 text-center text-sm text-muted-foreground">
             {status === "connected" ? "Cache is empty" : "Not connected"}
           </p>
         )}

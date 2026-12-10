@@ -32,7 +32,7 @@ export function AgentStatus() {
   const label = warming ? "Yukino is starting up…" : DOT_LABEL[status];
 
   return (
-    <div className="text-muted-foreground flex min-w-0 items-center gap-2 text-xs">
+    <div className="flex min-w-0 items-center gap-2 text-xs text-muted-foreground">
       {usage && (
         <span className="tabular-nums" title="Tokens in / out">
           {formatTokens(usage.inputTokens)}↑ {formatTokens(usage.outputTokens)}↓

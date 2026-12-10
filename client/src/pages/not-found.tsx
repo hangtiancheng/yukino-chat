@@ -6,14 +6,14 @@ export default function NotFound() {
   const navigate = useNavigate();
 
   return (
-    <div className="bg-background safe-pt safe-pb relative flex min-h-dvh items-center justify-center overflow-hidden p-4">
+    <div className="relative flex min-h-dvh items-center justify-center overflow-hidden bg-background p-4 safe-pt safe-pb">
       <div
         aria-hidden
-        className="bg-primary/5 pointer-events-none absolute -top-24 right-1/4 h-80 w-80 rounded-full blur-3xl"
+        className="pointer-events-none absolute -top-24 right-1/4 h-80 w-80 rounded-full bg-primary/5 blur-3xl"
       />
       <div
         aria-hidden
-        className="bg-primary/10 pointer-events-none absolute -bottom-32 left-1/4 h-96 w-96 rounded-full blur-3xl"
+        className="pointer-events-none absolute -bottom-32 left-1/4 h-96 w-96 rounded-full bg-primary/10 blur-3xl"
       />
 
       <motion.div
@@ -22,8 +22,8 @@ export default function NotFound() {
         animate={{ opacity: 1, scale: 1 }}
         transition={{ duration: 0.3, ease: "easeOut" }}
       >
-        <h1 className="text-primary-ink/20 text-8xl font-bold">404</h1>
-        <p className="text-muted-foreground mt-4">Page not found</p>
+        <h1 className="text-8xl font-bold text-primary-ink/20">404</h1>
+        <p className="mt-4 text-muted-foreground">Page not found</p>
         <Button className="mt-8" onClick={() => navigate("/login")}>
           Back to Home
         </Button>

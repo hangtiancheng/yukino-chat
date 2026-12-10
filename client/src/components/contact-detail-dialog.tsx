@@ -18,9 +18,9 @@ const linkOptions = {
 
 function InfoRow({ label, value }: { label: string; value: string | number }) {
   return (
-    <div className="border-border flex justify-between gap-4 border-b py-1.5">
-      <span className="text-muted-foreground shrink-0">{label}</span>
-      <span className="text-foreground truncate">{value}</span>
+    <div className="flex justify-between gap-4 border-b border-border py-1.5">
+      <span className="shrink-0 text-muted-foreground">{label}</span>
+      <span className="truncate text-foreground">{value}</span>
     </div>
   );
 }
@@ -84,7 +84,7 @@ export function ContactDetailDialog({
               <Linkify
                 as="p"
                 options={linkOptions}
-                className="text-foreground mt-1 wrap-break-word"
+                className="mt-1 wrap-break-word text-foreground"
               >
                 {freeText || "—"}
               </Linkify>

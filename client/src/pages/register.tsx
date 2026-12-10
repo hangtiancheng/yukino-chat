@@ -52,7 +52,7 @@ export default function Register() {
 
   return (
     <AuthLayout>
-      <Card className="shadow-primary/5 shadow-xl">
+      <Card className="shadow-xl shadow-primary/5">
         <CardHeader>
           <CardTitle className="text-2xl font-semibold tracking-tight">
             Create Account
@@ -157,7 +157,7 @@ export default function Register() {
             <div className="flex w-full justify-end">
               <button
                 type="button"
-                className="text-primary-ink cursor-pointer text-sm hover:underline"
+                className="cursor-pointer text-sm text-primary-ink hover:underline"
                 onClick={() => navigate("/login")}
               >
                 Back to sign in

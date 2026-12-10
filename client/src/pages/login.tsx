@@ -59,7 +59,7 @@ export default function Login() {
 
   return (
     <AuthLayout>
-      <Card className="shadow-primary/5 shadow-xl">
+      <Card className="shadow-xl shadow-primary/5">
         <CardHeader>
           <CardTitle className="text-2xl font-semibold tracking-tight">
             Sign In
@@ -136,14 +136,14 @@ export default function Login() {
             <div className="flex w-full justify-between">
               <button
                 type="button"
-                className="text-muted-foreground hover:text-foreground cursor-pointer text-sm"
+                className="cursor-pointer text-sm text-muted-foreground hover:text-foreground"
                 onClick={() => setResetOpen(true)}
               >
                 Forgot password?
               </button>
               <button
                 type="button"
-                className="text-primary-ink cursor-pointer text-sm hover:underline"
+                className="cursor-pointer text-sm text-primary-ink hover:underline"
                 onClick={() => navigate("/register")}
               >
                 Register

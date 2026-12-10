@@ -48,7 +48,7 @@ function SessionRow({ session, active, onSelect }: SessionRowProps) {
       transition={{ duration: 0.18 }}
       onClick={onSelect}
       className={cn(
-        "hover:bg-accent/60 active:bg-accent focus-visible:ring-ring flex w-full cursor-pointer items-center gap-3 rounded-xl px-3 py-3 text-left transition-colors outline-none focus-visible:ring-2 focus-visible:ring-inset md:gap-2.5 md:py-2.5",
+        "flex w-full cursor-pointer items-center gap-3 rounded-xl px-3 py-3 text-left transition-colors outline-none hover:bg-accent/60 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset active:bg-accent md:gap-2.5 md:py-2.5",
         active && "bg-accent/80",
       )}
     >
@@ -61,24 +61,24 @@ function SessionRow({ session, active, onSelect }: SessionRowProps) {
 
       <div className="flex min-w-0 flex-1 flex-col">
         <div className="flex items-baseline justify-between gap-2">
-          <span className="text-foreground flex min-w-0 items-center gap-1 text-base font-medium md:text-sm">
+          <span className="flex min-w-0 items-center gap-1 text-base font-medium text-foreground md:text-sm">
             {isYukino(session.id) && (
-              <Bot className="text-primary-ink size-3.5 shrink-0" />
+              <Bot className="size-3.5 shrink-0 text-primary-ink" />
             )}
             <span className="truncate">{session.name}</span>
           </span>
-          <span className="text-muted-foreground shrink-0 text-[11px] tabular-nums">
+          <span className="shrink-0 text-[11px] text-muted-foreground tabular-nums">
             {formatSessionTime(session.lastMessageAtMs)}
           </span>
         </div>
         <div className="mt-1 flex items-center justify-between gap-2">
-          <span className="text-muted-foreground truncate text-sm md:text-xs">
+          <span className="truncate text-sm text-muted-foreground md:text-xs">
             {preview || "No messages yet"}
           </span>
           {session.unreadCount > 0 && (
             <span
               aria-label={`${session.unreadCount} unread messages`}
-              className="bg-primary text-primary-foreground flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full px-1.5 text-[10px] font-medium tabular-nums"
+              className="flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full bg-primary px-1.5 text-[10px] font-medium text-primary-foreground tabular-nums"
             >
               <NumberFlow value={Math.min(session.unreadCount, 99)} />
               {session.unreadCount > 99 && "+"}
@@ -114,18 +114,18 @@ function SessionSection({
   return (
     <Collapsible open={open} onOpenChange={onOpenChange}>
       <CollapsibleTrigger
-        className="hover:bg-accent/50 focus-visible:ring-ring flex min-h-11 w-full cursor-pointer items-center justify-between rounded-lg px-3 py-2.5 transition-colors outline-none focus-visible:ring-2 focus-visible:ring-inset"
+        className="flex min-h-11 w-full cursor-pointer items-center justify-between rounded-lg px-3 py-2.5 transition-colors outline-none hover:bg-accent/50 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
         aria-label={`${title} (${sessions.length})`}
       >
-        <span className="text-foreground text-sm font-medium">
+        <span className="text-sm font-medium text-foreground">
           {title}
-          <span className="text-muted-foreground ml-2 text-xs font-normal tabular-nums">
+          <span className="ml-2 text-xs font-normal text-muted-foreground tabular-nums">
             <NumberFlow value={sessions.length} />
           </span>
         </span>
         <ChevronDown
           className={cn(
-            "text-muted-foreground size-4 transition-transform duration-200",
+            "size-4 text-muted-foreground transition-transform duration-200",
             open && "rotate-180",
           )}
         />
@@ -133,11 +133,11 @@ function SessionSection({
 
       <CollapsibleContent className="overflow-hidden pb-2">
         {isLoading ? (
-          <p className="text-muted-foreground animate-pulse px-3 py-3 text-xs">
+          <p className="animate-pulse px-3 py-3 text-xs text-muted-foreground">
             Loading sessions…
           </p>
         ) : sessions.length === 0 ? (
-          <p className="text-muted-foreground px-3 py-3 text-xs">
+          <p className="px-3 py-3 text-xs text-muted-foreground">
             {filtered ? "No matches found" : "No sessions yet"}
           </p>
         ) : (
@@ -188,7 +188,7 @@ export function SessionSidebar() {
         <div className="mb-4 flex items-center justify-between gap-2">
           <div>
             <h1 className="text-xl font-semibold tracking-tight">Messages</h1>
-            <p className="text-muted-foreground mt-1 text-xs">
+            <p className="mt-1 text-xs text-muted-foreground">
               A little closer, wherever you are.
             </p>
           </div>
@@ -197,11 +197,11 @@ export function SessionSidebar() {
         <div className="relative">
           <Search
             aria-hidden="true"
-            className="text-muted-foreground pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2"
+            className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
           />
           <Input
             type="search"
-            className="bg-muted/50 rounded-xl border-transparent pl-9"
+            className="rounded-xl border-transparent bg-muted/50 pl-9"
             value={query}
             onChange={(event) => setQuery(event.target.value)}
             placeholder="Search sessions"

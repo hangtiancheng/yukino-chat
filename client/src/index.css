@@ -211,7 +211,7 @@
   *,
   *::before,
   *::after {
-    @apply [animation-duration:0.01ms]! [animation-iteration-count:1]! [transition-duration:0.01ms]! scroll-auto!;
+    @apply scroll-auto! [transition-duration:0.01ms]! [animation-duration:0.01ms]! [animation-iteration-count:1]!;
   }
 }
 
@@ -238,7 +238,7 @@
 @layer base {
   html {
     /* Prevent iOS from auto-zooming the page; inputs stay >= 16px. */
-    @apply h-full [text-size-adjust:100%] [-webkit-text-size-adjust:100%];
+    @apply h-full [-webkit-text-size-adjust:100%] [text-size-adjust:100%];
   }
 
   body {
@@ -246,7 +246,7 @@
     /* Remove the 300ms tap delay + accidental double-tap zoom. */
     /* Avoid rubber-band pull-to-refresh fighting with in-app scroll areas. */
     /* Smooth momentum scrolling everywhere. */
-    @apply m-0 h-full touch-manipulation overscroll-y-none [-webkit-tap-highlight-color:transparent] [-webkit-overflow-scrolling:touch];
+    @apply m-0 h-full touch-manipulation overscroll-y-none [-webkit-overflow-scrolling:touch] [-webkit-tap-highlight-color:transparent];
   }
 
   #root {
@@ -262,7 +262,7 @@
   @apply pb-[env(safe-area-inset-bottom)];
 }
 @utility safe-px {
-  @apply pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)];
+  @apply pr-[env(safe-area-inset-right)] pl-[env(safe-area-inset-left)];
 }
 
 /* VisualViewport also accounts for keyboards on iOS, where dvh alone does not. */

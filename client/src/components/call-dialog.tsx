@@ -57,7 +57,7 @@ function VideoTile({
   const ref = useAttachedStream(stream);
 
   return (
-    <div className="bg-muted relative aspect-video overflow-hidden rounded-lg">
+    <div className="relative aspect-video overflow-hidden rounded-lg bg-muted">
       <video
         ref={ref}
         autoPlay
@@ -146,9 +146,9 @@ export function CallDialog() {
               <AvatarImage src={incoming?.avatar} alt={title} />
               <AvatarFallback>{title.charAt(0) || "?"}</AvatarFallback>
             </Avatar>
-            <p className="text-foreground text-sm font-medium">{title}</p>
+            <p className="text-sm font-medium text-foreground">{title}</p>
             {kind === "group" && (
-              <p className="text-muted-foreground text-xs">
+              <p className="text-xs text-muted-foreground">
                 {callers.data?.length
                   ? `${callers.data.length} already in this call`
                   : "Nobody has joined yet"}
@@ -174,7 +174,7 @@ export function CallDialog() {
             ))}
             <VideoTile stream={localStream} label="You" muted />
             {peers.length === 0 && (
-              <p className="text-muted-foreground col-span-full text-center text-xs">
+              <p className="col-span-full text-center text-xs text-muted-foreground">
                 Waiting for someone to join…
               </p>
             )}
@@ -189,7 +189,7 @@ export function CallDialog() {
                     {peer.name.charAt(0).toUpperCase() || "?"}
                   </AvatarFallback>
                 </Avatar>
-                <span className="text-muted-foreground max-w-24 truncate text-xs">
+                <span className="max-w-24 truncate text-xs text-muted-foreground">
                   {peer.name}
                 </span>
                 <Button
@@ -209,7 +209,7 @@ export function CallDialog() {
               </div>
             ))}
             {peers.length === 0 && (
-              <p className="text-muted-foreground text-xs">
+              <p className="text-xs text-muted-foreground">
                 Waiting for someone to join…
               </p>
             )}

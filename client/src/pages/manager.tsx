@@ -41,7 +41,7 @@ function SelectionBar({
 }) {
   return (
     <div className="flex flex-wrap items-center gap-2">
-      <span className="text-muted-foreground text-xs tabular-nums">
+      <span className="text-xs text-muted-foreground tabular-nums">
         <NumberFlow value={count} /> selected
       </span>
       {children}
@@ -221,7 +221,7 @@ export default function Manager() {
 
           <div
             ref={usersScrollRef}
-            className="border-border min-h-0 flex-1 overflow-y-auto rounded-md border"
+            className="min-h-0 flex-1 overflow-y-auto rounded-md border border-border"
           >
             <Table>
               <TableHeader>
@@ -303,7 +303,7 @@ export default function Manager() {
               </TableBody>
             </Table>
             {users.isPending && (
-              <p className="text-muted-foreground animate-pulse p-4 text-sm">
+              <p className="animate-pulse p-4 text-sm text-muted-foreground">
                 Loading users…
               </p>
             )}
@@ -340,7 +340,7 @@ export default function Manager() {
 
           <div
             ref={groupsScrollRef}
-            className="border-border min-h-0 flex-1 overflow-y-auto rounded-md border"
+            className="min-h-0 flex-1 overflow-y-auto rounded-md border border-border"
           >
             <Table>
               <TableHeader>
@@ -423,7 +423,7 @@ export default function Manager() {
               </TableBody>
             </Table>
             {groups.isPending && (
-              <p className="text-muted-foreground animate-pulse p-4 text-sm">
+              <p className="animate-pulse p-4 text-sm text-muted-foreground">
                 Loading groups…
               </p>
             )}

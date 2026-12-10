@@ -54,16 +54,16 @@ interface SectionProps {
 function Section({ title, count, open, onOpenChange, children }: SectionProps) {
   return (
     <Collapsible open={open} onOpenChange={onOpenChange}>
-      <CollapsibleTrigger className="hover:bg-accent/50 focus-visible:ring-ring flex min-h-11 w-full cursor-pointer items-center justify-between rounded-lg px-3 py-2.5 text-sm font-medium transition-colors outline-none focus-visible:ring-2 focus-visible:ring-inset">
+      <CollapsibleTrigger className="flex min-h-11 w-full cursor-pointer items-center justify-between rounded-lg px-3 py-2.5 text-sm font-medium transition-colors outline-none hover:bg-accent/50 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset">
         <span>
           {title}
-          <span className="text-muted-foreground ml-2 text-xs font-normal tabular-nums">
+          <span className="ml-2 text-xs font-normal text-muted-foreground tabular-nums">
             <NumberFlow value={count} />
           </span>
         </span>
         <ChevronDown
           className={cn(
-            "text-muted-foreground size-4 transition-transform duration-200",
+            "size-4 text-muted-foreground transition-transform duration-200",
             open && "rotate-180",
           )}
         />
@@ -91,12 +91,12 @@ function Row({ name, avatar, online, trailing, onClick }: RowProps) {
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
       transition={{ duration: 0.15 }}
-      className="group hover:bg-accent/60 flex items-center justify-between gap-2 rounded-xl px-3 py-1 transition-colors"
+      className="group flex items-center justify-between gap-2 rounded-xl px-3 py-1 transition-colors hover:bg-accent/60"
     >
       <button
         type="button"
         onClick={onClick}
-        className="focus-visible:ring-ring flex min-h-14 min-w-0 flex-1 cursor-pointer items-center gap-3 rounded-lg py-2 text-left outline-none focus-visible:ring-2 md:min-h-11 md:gap-2"
+        className="flex min-h-14 min-w-0 flex-1 cursor-pointer items-center gap-3 rounded-lg py-2 text-left outline-none focus-visible:ring-2 focus-visible:ring-ring md:min-h-11 md:gap-2"
       >
         <span className="relative shrink-0">
           <Avatar className="size-10 rounded-xl md:size-8">
@@ -106,7 +106,7 @@ function Row({ name, avatar, online, trailing, onClick }: RowProps) {
             </AvatarFallback>
           </Avatar>
           {online && (
-            <span className="ring-card absolute -right-0.5 -bottom-0.5 size-2.5 rounded-full bg-emerald-500 ring-2" />
+            <span className="absolute -right-0.5 -bottom-0.5 size-2.5 rounded-full bg-emerald-500 ring-2 ring-card" />
           )}
         </span>
         <span className="truncate text-sm">{name}</span>
@@ -196,7 +196,7 @@ export function ContactSidebar() {
         <div className="mb-4 flex items-center justify-between gap-2">
           <div>
             <h1 className="text-xl font-semibold tracking-tight">Contacts</h1>
-            <p className="text-muted-foreground mt-1 text-xs">
+            <p className="mt-1 text-xs text-muted-foreground">
               Friends, groups, and new connections.
             </p>
           </div>
@@ -229,11 +229,11 @@ export function ContactSidebar() {
         <div className="relative">
           <Search
             aria-hidden="true"
-            className="text-muted-foreground pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2"
+            className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
           />
           <Input
             type="search"
-            className="bg-muted/50 rounded-xl border-transparent pl-9"
+            className="rounded-xl border-transparent bg-muted/50 pl-9"
             placeholder="Search users and groups"
             aria-label="Search users and groups"
             value={keyword}
@@ -245,7 +245,7 @@ export function ContactSidebar() {
       <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-2 pb-3">
         {searching ? (
           <div className="flex flex-col">
-            <p className="text-muted-foreground border-border bg-muted/30 border-b px-3 py-2 text-xs">
+            <p className="border-b border-border bg-muted/30 px-3 py-2 text-xs text-muted-foreground">
               {userResults.isPending || groupResults.isPending
                 ? "Searching…"
                 : `${userResults.data?.length ?? 0} users · ${groupResults.data?.length ?? 0} groups`}
@@ -262,7 +262,7 @@ export function ContactSidebar() {
                       : setAddOpen(true)
                   }
                   trailing={
-                    <span className="text-muted-foreground shrink-0 text-[10px]">
+                    <span className="shrink-0 text-[10px] text-muted-foreground">
                       {result.is_friend ? "friend" : "add"}
                     </span>
                   }
@@ -279,7 +279,7 @@ export function ContactSidebar() {
                       : setAddOpen(true)
                   }
                   trailing={
-                    <span className="text-muted-foreground shrink-0 text-[10px]">
+                    <span className="shrink-0 text-[10px] text-muted-foreground">
                       {result.is_joined ? "joined" : `${result.member_cnt}`}
                     </span>
                   }
@@ -296,18 +296,18 @@ export function ContactSidebar() {
               onOpenChange={setFriendsOpen}
             >
               {friends.isPending ? (
-                <p className="text-muted-foreground animate-pulse px-3 py-3 text-xs">
+                <p className="animate-pulse px-3 py-3 text-xs text-muted-foreground">
                   Loading contacts…
                 </p>
               ) : friendSections.length === 0 ? (
-                <p className="text-muted-foreground px-3 py-3 text-xs">
+                <p className="px-3 py-3 text-xs text-muted-foreground">
                   No contacts yet
                 </p>
               ) : (
                 friendSections.map((group) => (
                   <div key={group.label}>
                     {friendSections.length > 1 && (
-                      <p className="text-muted-foreground/70 px-3 pt-2 text-[10px] uppercase">
+                      <p className="px-3 pt-2 text-[10px] text-muted-foreground/70 uppercase">
                         {group.label}
                       </p>
                     )}
@@ -325,7 +325,7 @@ export function ContactSidebar() {
                                 <Button
                                   variant="ghost"
                                   size="sm"
-                                  className="text-muted-foreground h-6 px-2 text-xs"
+                                  className="h-6 px-2 text-xs text-muted-foreground"
                                   onClick={() => unblock.mutate(friend.user_id)}
                                 >
                                   Unblock
@@ -338,7 +338,7 @@ export function ContactSidebar() {
                                       variant="ghost"
                                       size="icon"
                                       aria-label={`Options for ${friend.nickname}`}
-                                      className="text-muted-foreground size-11 transition-opacity group-focus-within:opacity-100 group-hover:opacity-100 md:size-7 md:opacity-0 pointer-coarse:opacity-100"
+                                      className="size-11 text-muted-foreground transition-opacity group-focus-within:opacity-100 group-hover:opacity-100 md:size-7 md:opacity-0 pointer-coarse:opacity-100"
                                     />
                                   }
                                 >
@@ -379,7 +379,7 @@ export function ContactSidebar() {
                   avatar={group.avatar}
                   onClick={() => openChat.mutate(group.group_id)}
                   trailing={
-                    <span className="text-muted-foreground shrink-0 text-[10px] tabular-nums">
+                    <span className="shrink-0 text-[10px] text-muted-foreground tabular-nums">
                       {group.member_cnt}
                     </span>
                   }
@@ -400,7 +400,7 @@ export function ContactSidebar() {
                   avatar={group.avatar}
                   onClick={() => openChat.mutate(group.group_id)}
                   trailing={
-                    <span className="text-muted-foreground shrink-0 text-[10px] tabular-nums">
+                    <span className="shrink-0 text-[10px] text-muted-foreground tabular-nums">
                       {group.member_cnt}
                     </span>
                   }

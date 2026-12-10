@@ -92,7 +92,7 @@ function RailButton({
         {active && (
           <motion.span
             layoutId="nav-active-section"
-            className="bg-primary/12 absolute inset-0 rounded-md"
+            className="absolute inset-0 rounded-md bg-primary/12"
             transition={{ type: "spring", stiffness: 380, damping: 30 }}
           />
         )}
@@ -118,7 +118,7 @@ function MobileTab({ label, icon: Icon, onClick, active }: MobileTabProps) {
       aria-label={label}
       aria-current={active ? "page" : undefined}
       className={cn(
-        "focus-visible:ring-ring relative flex min-h-14 min-w-0 flex-1 cursor-pointer flex-col items-center justify-center gap-1 px-1 py-2 transition-colors outline-none focus-visible:ring-2 focus-visible:ring-inset",
+        "relative flex min-h-14 min-w-0 flex-1 cursor-pointer flex-col items-center justify-center gap-1 px-1 py-2 transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset",
         active
           ? "text-primary-ink"
           : "text-muted-foreground active:text-foreground",
@@ -163,9 +163,9 @@ export function NavBar() {
       {/* Desktop: vertical rail on the left. */}
       <nav
         aria-label="Main navigation"
-        className="border-border bg-sidebar hidden h-full w-16 shrink-0 flex-col items-center border-r py-4 md:flex"
+        className="hidden h-full w-16 shrink-0 flex-col items-center border-r border-border bg-sidebar py-4 md:flex"
       >
-        <Avatar className="ring-primary/30 ring-offset-card size-10 ring-2 ring-offset-2 transition-transform duration-200 hover:scale-105">
+        <Avatar className="size-10 ring-2 ring-primary/30 ring-offset-2 ring-offset-card transition-transform duration-200 hover:scale-105">
           <AvatarImage src={userInfo.avatar} alt={userInfo.nickname} />
           <AvatarFallback>
             {userInfo.nickname.charAt(0).toUpperCase() || "U"}
@@ -187,7 +187,7 @@ export function NavBar() {
         <div className="flex-1" />
 
         <div className="flex flex-col items-center gap-1">
-          <div className="bg-border mb-2 h-px w-8" aria-hidden="true" />
+          <div className="mb-2 h-px w-8 bg-border" aria-hidden="true" />
           <ThemeToggle />
           {isAdmin && (
             <RailButton
@@ -210,7 +210,7 @@ export function NavBar() {
       <nav
         aria-label="Main navigation"
         className={cn(
-          "border-border bg-card order-last flex shrink-0 items-stretch border-t pb-[env(safe-area-inset-bottom)] md:hidden",
+          "order-last flex shrink-0 items-stretch border-t border-border bg-card pb-[env(safe-area-inset-bottom)] md:hidden",
           isConversation && "hidden",
         )}
       >
@@ -240,7 +240,7 @@ export function NavBar() {
                 aria-label="More options"
                 aria-current={undefined}
                 className={cn(
-                  "focus-visible:ring-ring flex min-h-14 min-w-0 flex-1 cursor-pointer flex-col items-center justify-center gap-1 px-1 py-2 transition-colors outline-none focus-visible:ring-2 focus-visible:ring-inset",
+                  "flex min-h-14 min-w-0 flex-1 cursor-pointer flex-col items-center justify-center gap-1 px-1 py-2 transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset",
                   "text-muted-foreground active:text-foreground",
                 )}
               />

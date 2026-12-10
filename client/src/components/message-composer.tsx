@@ -291,8 +291,8 @@ export function MessageComposer({
     <div
       {...dropProps}
       className={cn(
-        "border-border bg-card relative flex min-w-0 shrink-0 flex-col border-t px-2 pt-2 sm:px-4 sm:pt-3",
-        isDragActive && "ring-primary/50 ring-2 ring-inset",
+        "relative flex min-w-0 shrink-0 flex-col border-t border-border bg-card px-2 pt-2 sm:px-4 sm:pt-3",
+        isDragActive && "ring-2 ring-primary/50 ring-inset",
       )}
     >
       {allowAttachments && <input {...getInputProps()} />}
@@ -303,7 +303,7 @@ export function MessageComposer({
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="bg-primary/5 text-primary-ink pointer-events-none absolute inset-0 z-10 flex items-center justify-center text-sm font-medium"
+            className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center bg-primary/5 text-sm font-medium text-primary-ink"
           >
             Drop a file to send
           </motion.div>
@@ -315,7 +315,7 @@ export function MessageComposer({
           ref={menuRef}
           role="listbox"
           aria-label="Slash commands"
-          className="border-border bg-popover absolute bottom-full left-2 z-20 mb-1 max-h-[min(15rem,calc(var(--app-height,100dvh)*0.4))] w-80 max-w-[calc(100%-1rem)] overflow-y-auto overscroll-contain rounded-xl border p-1 shadow-lg"
+          className="absolute bottom-full left-2 z-20 mb-1 max-h-[min(15rem,calc(var(--app-height,100dvh)*0.4))] w-80 max-w-[calc(100%-1rem)] overflow-y-auto overscroll-contain rounded-xl border border-border bg-popover p-1 shadow-lg"
         >
           <div
             className="relative w-full"
@@ -346,7 +346,7 @@ export function MessageComposer({
                     /{command.name}
                   </span>
                   {command.description && (
-                    <span className="text-muted-foreground line-clamp-2 text-xs">
+                    <span className="line-clamp-2 text-xs text-muted-foreground">
                       {command.description}
                     </span>
                   )}
@@ -357,10 +357,10 @@ export function MessageComposer({
         </div>
       )}
 
-      <div className="bg-muted/40 focus-within:border-ring/50 relative rounded-xl border border-transparent transition-colors">
+      <div className="relative rounded-xl border border-transparent bg-muted/40 transition-colors focus-within:border-ring/50">
         <EditorContent editor={editor} />
         {isEmpty && (
-          <span className="text-muted-foreground/70 pointer-events-none absolute top-3 right-3 left-3 line-clamp-1 text-base md:text-sm">
+          <span className="pointer-events-none absolute top-3 right-3 left-3 line-clamp-1 text-base text-muted-foreground/70 md:text-sm">
             {placeholder}
           </span>
         )}
@@ -372,7 +372,7 @@ export function MessageComposer({
             value={(progress.completed / progress.total) * 100}
             className="flex-1"
           />
-          <span className="text-muted-foreground text-[10px] tabular-nums">
+          <span className="text-[10px] text-muted-foreground tabular-nums">
             {progress.phase === "hashing" ? "Hashing" : "Uploading"}{" "}
             {progress.completed}/{progress.total}
           </span>
@@ -387,7 +387,7 @@ export function MessageComposer({
                 <Button
                   variant="ghost"
                   size="icon"
-                  className="text-muted-foreground size-11 md:size-8"
+                  className="size-11 text-muted-foreground md:size-8"
                   aria-label="Insert emoji"
                   disabled={disabled}
                 />
@@ -404,7 +404,7 @@ export function MessageComposer({
                   <button
                     key={emoji}
                     type="button"
-                    className="hover:bg-accent flex min-h-9 cursor-pointer items-center justify-center rounded-md text-xl leading-none"
+                    className="flex min-h-9 cursor-pointer items-center justify-center rounded-md text-xl leading-none hover:bg-accent"
                     onClick={() => insertEmoji(emoji)}
                   >
                     {emoji}
@@ -418,7 +418,7 @@ export function MessageComposer({
             <Button
               variant="ghost"
               size="icon"
-              className="text-muted-foreground size-11 md:size-8"
+              className="size-11 text-muted-foreground md:size-8"
               aria-label="Attach a file"
               disabled={disabled || upload.isPending}
               onClick={open}
@@ -428,7 +428,7 @@ export function MessageComposer({
           )}
         </div>
 
-        <span className="text-muted-foreground/70 hidden flex-1 text-right text-[11px] lg:block pointer-coarse:hidden">
+        <span className="hidden flex-1 text-right text-[11px] text-muted-foreground/70 lg:block pointer-coarse:hidden">
           Enter to send · Shift+Enter for a new line
         </span>
 

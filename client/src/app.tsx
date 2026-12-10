@@ -31,12 +31,12 @@ const redirectWhenSignedIn = () =>
 function RootErrorBoundary() {
   const error = useRouteError();
   return (
-    <div className="bg-background safe-pt safe-pb flex min-h-dvh items-center justify-center">
+    <div className="flex min-h-dvh items-center justify-center bg-background safe-pt safe-pb">
       <div className="text-center">
-        <h1 className="text-destructive text-2xl font-semibold">
+        <h1 className="text-2xl font-semibold text-destructive">
           Something went wrong
         </h1>
-        <p className="text-muted-foreground mt-2">{errorMessage(error)}</p>
+        <p className="mt-2 text-muted-foreground">{errorMessage(error)}</p>
       </div>
     </div>
   );

@@ -31,7 +31,7 @@ function DialogOverlay({
     <DialogPrimitive.Backdrop
       data-slot="dialog-overlay"
       className={cn(
-        "data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0 fixed inset-0 isolate z-50 bg-black/10 duration-100 supports-backdrop-filter:backdrop-blur-xs",
+        "fixed inset-0 isolate z-50 bg-black/10 duration-100 supports-backdrop-filter:backdrop-blur-xs data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0",
         className,
       )}
       {...props}
@@ -54,11 +54,11 @@ function DialogContent({
         data-slot="dialog-content"
         className={cn(
           // Mobile (<sm): full-width bottom sheet. Desktop (sm+): centered modal.
-          "bg-popover text-popover-foreground ring-foreground/10 fixed z-50 grid w-full gap-4 text-sm ring-1 duration-100 outline-none " +
+          "fixed z-50 grid w-full gap-4 bg-popover text-sm text-popover-foreground ring-1 ring-foreground/10 duration-100 outline-none " +
             "inset-x-0 top-auto bottom-[var(--app-viewport-bottom,0px)] max-h-[calc(var(--app-height,100dvh)-max(1rem,env(safe-area-inset-top)))] min-w-0 translate-x-0 translate-y-0 grid-cols-[minmax(0,1fr)] overflow-y-auto overscroll-contain rounded-t-2xl rounded-b-none p-5 pr-[max(1.25rem,env(safe-area-inset-right))] pb-[max(1.25rem,env(safe-area-inset-bottom))] pl-[max(1.25rem,env(safe-area-inset-left))] " +
             "data-open:animate-in data-open:slide-in-from-bottom data-closed:animate-out data-closed:slide-out-to-bottom " +
             "sm:inset-x-auto sm:top-[calc(var(--app-offset-top,0px)+var(--app-height,100dvh)/2)] sm:bottom-auto sm:left-1/2 sm:max-h-[calc(var(--app-height,100dvh)-2rem)] sm:max-w-sm sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-xl sm:p-4 " +
-            "sm:data-open:slide-in-from-bottom-0 sm:data-open:fade-in-0 sm:data-open:zoom-in-95 sm:data-closed:slide-out-to-bottom-0 sm:data-closed:fade-out-0 sm:data-closed:zoom-out-95",
+            "sm:data-open:fade-in-0 sm:data-open:slide-in-from-bottom-0 sm:data-open:zoom-in-95 sm:data-closed:fade-out-0 sm:data-closed:slide-out-to-bottom-0 sm:data-closed:zoom-out-95",
           className,
         )}
         {...props}
@@ -111,7 +111,7 @@ function DialogFooter({
       className={cn(
         // Mobile: inset footer card (content already reserves safe-area space).
         // Desktop: bleed to the modal edges exactly like before.
-        "bg-muted/50 flex flex-col-reverse gap-2 rounded-xl border-t p-3 sm:-mx-4 sm:-mb-4 sm:flex-row sm:flex-wrap sm:justify-end sm:rounded-none sm:rounded-b-xl sm:p-4 [&_[data-slot=button]]:min-h-11 sm:[&_[data-slot=button]]:min-h-0",
+        "flex flex-col-reverse gap-2 rounded-xl border-t bg-muted/50 p-3 sm:-mx-4 sm:-mb-4 sm:flex-row sm:flex-wrap sm:justify-end sm:rounded-none sm:rounded-b-xl sm:p-4 [&_[data-slot=button]]:min-h-11 sm:[&_[data-slot=button]]:min-h-0",
         className,
       )}
       {...props}
@@ -147,7 +147,7 @@ function DialogDescription({
     <DialogPrimitive.Description
       data-slot="dialog-description"
       className={cn(
-        "text-muted-foreground *:[a]:hover:text-foreground text-sm *:[a]:underline *:[a]:underline-offset-3",
+        "text-sm text-muted-foreground *:[a]:underline *:[a]:underline-offset-3 *:[a]:hover:text-foreground",
         className,
       )}
       {...props}

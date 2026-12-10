@@ -7,7 +7,7 @@ import { Card } from "@/components/ui/card";
 
 export function AppShell() {
   return (
-    <div className="app-viewport bg-background safe-pt safe-px overflow-hidden">
+    <div className="app-viewport overflow-hidden bg-background safe-pt safe-px">
       <Card className="size-full min-h-0 flex-col gap-0 overflow-hidden rounded-none border-none p-0 shadow-none md:flex-row">
         <NavBar />
         <Outlet />

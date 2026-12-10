@@ -8,8 +8,8 @@ function Progress({
 }: ProgressPrimitive.Root.Props & { className?: string }) {
   return (
     <ProgressPrimitive.Root className={cn("w-full", className)} {...props}>
-      <ProgressPrimitive.Track className="bg-muted relative h-1.5 w-full overflow-hidden rounded-full">
-        <ProgressPrimitive.Indicator className="bg-primary h-full transition-all duration-200" />
+      <ProgressPrimitive.Track className="relative h-1.5 w-full overflow-hidden rounded-full bg-muted">
+        <ProgressPrimitive.Indicator className="h-full bg-primary transition-all duration-200" />
       </ProgressPrimitive.Track>
     </ProgressPrimitive.Root>
   );

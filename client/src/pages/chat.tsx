@@ -173,33 +173,33 @@ export default function Chat() {
     <>
       {/* On mobile the conversation owns the screen; the session list is a
           separate route reached through the back button below. */}
-      <div className="border-border bg-card hidden min-h-0 w-64 shrink-0 overflow-hidden border-r md:block lg:w-80">
+      <div className="hidden min-h-0 w-64 shrink-0 overflow-hidden border-r border-border bg-card md:block lg:w-80">
         <SessionSidebar />
       </div>
 
       <div className="flex min-h-0 min-w-0 flex-1 flex-col">
-        <div className="border-border bg-card flex min-h-16 shrink-0 items-center justify-between gap-2 border-b px-2 py-2 sm:px-5">
+        <div className="flex min-h-16 shrink-0 items-center justify-between gap-2 border-b border-border bg-card px-2 py-2 sm:px-5">
           <div className="flex min-w-0 items-center gap-1.5 sm:gap-3">
             <Button
               variant="ghost"
               size="icon"
               aria-label="Back to sessions"
-              className="text-muted-foreground size-11 shrink-0 md:hidden"
+              className="size-11 shrink-0 text-muted-foreground md:hidden"
               onClick={() => navigate("/chat/sessions")}
             >
               <ArrowLeft className="size-5" />
             </Button>
             {avatar && (
-              <Avatar className="ring-border ring-offset-card size-9 shrink-0 ring-2 ring-offset-2 sm:size-10">
+              <Avatar className="size-9 shrink-0 ring-2 ring-border ring-offset-2 ring-offset-card sm:size-10">
                 <AvatarImage src={avatar} alt={name} />
                 <AvatarFallback>{name.charAt(0) || "?"}</AvatarFallback>
               </Avatar>
             )}
             <div className="min-w-0">
-              <h1 className="text-foreground truncate text-sm font-semibold sm:text-base">
+              <h1 className="truncate text-sm font-semibold text-foreground sm:text-base">
                 {name || (contactInfo.isPending ? "Loading…" : "Unknown")}
               </h1>
-              <p className="text-muted-foreground mt-0.5 truncate text-[11px] sm:text-xs">
+              <p className="mt-0.5 truncate text-[11px] text-muted-foreground sm:text-xs">
                 {isAssistant
                   ? "Yukino assistant"
                   : isGroup
@@ -220,7 +220,7 @@ export default function Chat() {
                       <Button
                         variant="ghost"
                         size="icon"
-                        className="text-muted-foreground size-11 md:size-9"
+                        className="size-11 text-muted-foreground md:size-9"
                         aria-label="Audio call"
                         disabled={!contactInfo.data}
                         onClick={() => startCall("audio")}
@@ -238,7 +238,7 @@ export default function Chat() {
                       <Button
                         variant="ghost"
                         size="icon"
-                        className="text-muted-foreground hidden size-11 sm:inline-flex md:size-9"
+                        className="hidden size-11 text-muted-foreground sm:inline-flex md:size-9"
                         aria-label="Video call"
                         disabled={!contactInfo.data}
                         onClick={() => startCall("video")}
@@ -258,7 +258,7 @@ export default function Chat() {
                   <Button
                     variant="ghost"
                     size="icon"
-                    className="text-muted-foreground size-11 md:size-9"
+                    className="size-11 text-muted-foreground md:size-9"
                     aria-label="Chat options"
                   />
                 }
@@ -349,7 +349,7 @@ export default function Chat() {
                       Remove Contact
                     </DropdownMenuItem>
                     <DropdownMenuItem
-                      className="text-destructive focus:text-destructive text-sm"
+                      className="text-sm text-destructive focus:text-destructive"
                       onClick={() =>
                         leaveConversation.mutate({
                           run: () => contact.block(userId, id),
@@ -366,7 +366,7 @@ export default function Chat() {
                 {isGroup &&
                   (isOwner ? (
                     <DropdownMenuItem
-                      className="text-destructive focus:text-destructive text-sm"
+                      className="text-sm text-destructive focus:text-destructive"
                       onClick={() =>
                         leaveConversation.mutate({
                           run: () => group.dismiss(id),
@@ -399,15 +399,15 @@ export default function Chat() {
         <div className="relative flex min-h-0 flex-1 flex-col">
           <div
             ref={scrollRef}
-            className="bg-muted/20 min-h-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-contain p-3 sm:p-5"
+            className="min-h-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-contain bg-muted/20 p-3 sm:p-5"
           >
             <div ref={contentRef} className="mx-auto w-full max-w-4xl">
               {messages.isError ? (
-                <p className="text-destructive py-10 text-center text-sm">
+                <p className="py-10 text-center text-sm text-destructive">
                   {errorMessage(messages.error)}
                 </p>
               ) : messages.isPending ? (
-                <p className="text-muted-foreground animate-pulse py-10 text-center text-sm">
+                <p className="animate-pulse py-10 text-center text-sm text-muted-foreground">
                   Loading messages…
                 </p>
               ) : (
@@ -434,7 +434,7 @@ export default function Chat() {
               variant="outline"
               size="icon"
               aria-label="Scroll to latest messages"
-              className="bg-card absolute right-4 bottom-4 size-11 rounded-full shadow-md"
+              className="absolute right-4 bottom-4 size-11 rounded-full bg-card shadow-md"
               onClick={() => void scrollToBottom()}
             >
               <ArrowDown className="size-5" />

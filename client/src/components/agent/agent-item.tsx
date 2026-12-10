@@ -65,14 +65,14 @@ function ToolIcon({ name, className }: { name: string; className?: string }) {
 
 function StreamBlock({ item }: { item: AgentStreamItem }) {
   return (
-    <div className="border-border bg-card text-foreground max-w-full min-w-0 rounded-2xl rounded-bl-md border px-3.5 py-2.5 text-sm leading-relaxed wrap-anywhere shadow-sm sm:max-w-[85%]">
+    <div className="max-w-full min-w-0 rounded-2xl rounded-bl-md border border-border bg-card px-3.5 py-2.5 text-sm leading-relaxed wrap-anywhere text-foreground shadow-sm sm:max-w-[85%]">
       <Suspense
         fallback={<p className="whitespace-pre-wrap">{item.content}</p>}
       >
         <MessageContent content={item.content} />
       </Suspense>
       {item.streaming && (
-        <span className="bg-primary ml-0.5 inline-block h-4 w-1.5 animate-pulse align-text-bottom" />
+        <span className="ml-0.5 inline-block h-4 w-1.5 animate-pulse bg-primary align-text-bottom" />
       )}
     </div>
   );
@@ -83,7 +83,7 @@ function ThinkingBlock({ item }: { item: AgentThinkingItem }) {
     <Collapsible>
       <CollapsibleTrigger
         className={cn(
-          "text-muted-foreground hover:text-foreground group flex min-h-11 w-full items-center gap-1.5 text-left text-xs md:min-h-8",
+          "group flex min-h-11 w-full items-center gap-1.5 text-left text-xs text-muted-foreground hover:text-foreground md:min-h-8",
           "cursor-pointer",
         )}
       >
@@ -94,7 +94,7 @@ function ThinkingBlock({ item }: { item: AgentThinkingItem }) {
         </span>
       </CollapsibleTrigger>
       <CollapsibleContent>
-        <p className="text-muted-foreground border-border mt-1.5 ml-2 border-l pl-3 text-xs wrap-anywhere whitespace-pre-wrap italic">
+        <p className="mt-1.5 ml-2 border-l border-border pl-3 text-xs wrap-anywhere whitespace-pre-wrap text-muted-foreground italic">
           {item.content}
         </p>
       </CollapsibleContent>
@@ -110,24 +110,24 @@ function ToolBlock({ item }: { item: AgentToolItem }) {
       : item.output;
 
   return (
-    <Collapsible className="border-border bg-card/60 max-w-full min-w-0 rounded-lg border sm:max-w-[85%]">
+    <Collapsible className="max-w-full min-w-0 rounded-lg border border-border bg-card/60 sm:max-w-[85%]">
       <CollapsibleTrigger className="group flex min-h-11 w-full min-w-0 cursor-pointer items-center gap-2 px-2.5 py-1.5 text-left md:min-h-8">
-        <ChevronRight className="text-muted-foreground size-3 shrink-0 transition-transform group-data-panel-open:rotate-90" />
+        <ChevronRight className="size-3 shrink-0 text-muted-foreground transition-transform group-data-panel-open:rotate-90" />
         <ToolIcon
           name={item.toolName}
-          className="text-muted-foreground size-3.5 shrink-0"
+          className="size-3.5 shrink-0 text-muted-foreground"
         />
-        <span className="text-foreground shrink-0 font-mono text-xs font-medium">
+        <span className="shrink-0 font-mono text-xs font-medium text-foreground">
           {item.toolName}
         </span>
         {preview && (
-          <span className="text-muted-foreground min-w-0 flex-1 truncate font-mono text-xs">
+          <span className="min-w-0 flex-1 truncate font-mono text-xs text-muted-foreground">
             {preview}
           </span>
         )}
         <span className="ml-auto shrink-0">
           {item.status === "running" && (
-            <Loader2 className="text-muted-foreground size-3.5 animate-spin" />
+            <Loader2 className="size-3.5 animate-spin text-muted-foreground" />
           )}
           {item.status === "ok" && (
             <span className="flex items-center gap-1 text-xs text-emerald-600 tabular-nums dark:text-emerald-400">
@@ -136,14 +136,14 @@ function ToolBlock({ item }: { item: AgentToolItem }) {
             </span>
           )}
           {item.status === "error" && (
-            <X className="text-destructive size-3.5" />
+            <X className="size-3.5 text-destructive" />
           )}
         </span>
       </CollapsibleTrigger>
       <CollapsibleContent>
-        <div className="border-border space-y-2 border-t px-2.5 py-2">
+        <div className="space-y-2 border-t border-border px-2.5 py-2">
           {item.args && (
-            <pre className="text-muted-foreground max-h-40 overflow-auto font-mono text-[11px] whitespace-pre-wrap">
+            <pre className="max-h-40 overflow-auto font-mono text-[11px] whitespace-pre-wrap text-muted-foreground">
               {JSON.stringify(item.args, null, 2)}
             </pre>
           )}
@@ -181,7 +181,7 @@ function NoticeBlock({ item }: { item: AgentNoticeItem }) {
     >
       <Icon className="mt-0.5 size-3.5 shrink-0" />
       {item.markdown ? (
-        <div className="text-muted-foreground min-w-0 flex-1 text-xs">
+        <div className="min-w-0 flex-1 text-xs text-muted-foreground">
           <Suspense
             fallback={
               <span className="whitespace-pre-wrap">{item.content}</span>

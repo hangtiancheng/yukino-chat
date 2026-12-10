@@ -24,7 +24,7 @@ export function ThemeToggle({ className }: { className?: string }) {
             aria-label={label}
             aria-pressed={isDark}
             onClick={() => setTheme(isDark ? "light" : "dark")}
-            className={cn("text-muted-foreground relative", className)}
+            className={cn("relative text-muted-foreground", className)}
           />
         }
       >

@@ -151,10 +151,10 @@ export function MessageBubble({
         transition={{ duration: 0.4 }}
         className="flex flex-1 flex-col items-center justify-center gap-3 py-20"
       >
-        <span className="bg-muted/70 flex size-12 items-center justify-center rounded-full">
-          <MessageCircle className="text-muted-foreground/60 size-5" />
+        <span className="flex size-12 items-center justify-center rounded-full bg-muted/70">
+          <MessageCircle className="size-5 text-muted-foreground/60" />
         </span>
-        <p className="text-muted-foreground/60 text-sm">No messages yet</p>
+        <p className="text-sm text-muted-foreground/60">No messages yet</p>
       </motion.div>
     );
   }
@@ -174,7 +174,7 @@ export function MessageBubble({
         return (
           <div key={message.uuid || `${message.send_id}-${index}`}>
             {showDay && (
-              <div className="text-muted-foreground/70 mb-4 text-center text-[11px]">
+              <div className="mb-4 text-center text-[11px] text-muted-foreground/70">
                 {formatMessageDay(message.created_at)}
               </div>
             )}
@@ -190,7 +190,7 @@ export function MessageBubble({
               <Avatar
                 className={cn(
                   "size-8 shrink-0 transition-transform duration-300 hover:scale-105 sm:size-9",
-                  isSelf && "ring-primary/30 ring-2",
+                  isSelf && "ring-2 ring-primary/30",
                 )}
               >
                 <AvatarImage src={avatar} alt={name} />
@@ -203,7 +203,7 @@ export function MessageBubble({
                   isSelf ? "items-end" : "items-start",
                 )}
               >
-                <span className="text-muted-foreground flex max-w-full min-w-0 items-baseline gap-2 px-1 text-[11px] sm:text-xs">
+                <span className="flex max-w-full min-w-0 items-baseline gap-2 px-1 text-[11px] text-muted-foreground sm:text-xs">
                   <span className="truncate font-medium">{name}</span>
                   <span className="shrink-0 tabular-nums opacity-70">
                     {formatMessageTime(message.created_at)}
@@ -214,8 +214,8 @@ export function MessageBubble({
                   className={cn(
                     "max-w-full min-w-0 rounded-2xl px-3.5 py-2.5 text-sm leading-relaxed wrap-anywhere transition-shadow duration-300",
                     isSelf
-                      ? "bg-primary text-primary-foreground hover:shadow-primary/20 rounded-br-md [--message-link-color:var(--primary-foreground)] hover:shadow-md"
-                      : "border-border bg-card text-foreground rounded-bl-md border shadow-sm hover:shadow-md",
+                      ? "rounded-br-md bg-primary text-primary-foreground [--message-link-color:var(--primary-foreground)] hover:shadow-md hover:shadow-primary/20"
+                      : "rounded-bl-md border border-border bg-card text-foreground shadow-sm hover:shadow-md",
                   )}
                 >
                   {isText ? (

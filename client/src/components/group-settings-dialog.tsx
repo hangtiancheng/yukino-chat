@@ -173,7 +173,7 @@ export function GroupSettingsDialog({
             <div
               {...getRootProps()}
               className={cn(
-                "border-border hover:bg-accent/40 flex cursor-pointer items-center gap-3 rounded-md border border-dashed px-3 py-3 transition-colors",
+                "flex cursor-pointer items-center gap-3 rounded-md border border-dashed border-border px-3 py-3 transition-colors hover:bg-accent/40",
                 isDragActive && "border-primary bg-primary/5",
               )}
             >
@@ -187,9 +187,9 @@ export function GroupSettingsDialog({
                   <AvatarFallback>?</AvatarFallback>
                 </Avatar>
               ) : (
-                <ImageUp className="text-muted-foreground size-5" />
+                <ImageUp className="size-5 text-muted-foreground" />
               )}
-              <span className="text-muted-foreground truncate text-xs">
+              <span className="truncate text-xs text-muted-foreground">
                 {avatarFile
                   ? avatarFile.name
                   : "Drop an image here, or click to choose one"}

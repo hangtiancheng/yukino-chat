@@ -99,7 +99,7 @@ export function ContactSettingsDialog({
                 type="button"
                 onClick={() => setTagId("")}
                 className={cn(
-                  "border-border cursor-pointer rounded-full border px-2.5 py-1 text-xs transition-colors",
+                  "cursor-pointer rounded-full border border-border px-2.5 py-1 text-xs transition-colors",
                   tagId === ""
                     ? "bg-primary text-primary-foreground"
                     : "hover:bg-accent",
@@ -113,7 +113,7 @@ export function ContactSettingsDialog({
                   type="button"
                   onClick={() => setTagId(tag.tag_id)}
                   className={cn(
-                    "border-border cursor-pointer rounded-full border px-2.5 py-1 text-xs transition-colors",
+                    "cursor-pointer rounded-full border border-border px-2.5 py-1 text-xs transition-colors",
                     tagId === tag.tag_id
                       ? "bg-primary text-primary-foreground"
                       : "hover:bg-accent",

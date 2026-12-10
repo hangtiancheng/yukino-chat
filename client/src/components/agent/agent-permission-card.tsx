@@ -15,7 +15,7 @@ export function AgentPermissionCard({ item }: { item: AgentPermissionItem }) {
 
   if (item.response) {
     return (
-      <p className="text-muted-foreground text-xs">
+      <p className="text-xs text-muted-foreground">
         {RESULT_LABEL[item.response]} · {item.toolName}
       </p>
     );
@@ -24,13 +24,13 @@ export function AgentPermissionCard({ item }: { item: AgentPermissionItem }) {
   return (
     <section
       aria-label={`Permission request for ${item.toolName}`}
-      className="border-primary/30 bg-card max-w-full min-w-0 rounded-lg border px-3 py-2.5 wrap-anywhere shadow-sm sm:max-w-[85%]"
+      className="max-w-full min-w-0 rounded-lg border border-primary/30 bg-card px-3 py-2.5 wrap-anywhere shadow-sm sm:max-w-[85%]"
     >
-      <div className="text-foreground flex items-center gap-1.5 text-xs font-semibold">
-        <ShieldQuestion className="text-primary-ink size-3.5" />
+      <div className="flex items-center gap-1.5 text-xs font-semibold text-foreground">
+        <ShieldQuestion className="size-3.5 text-primary-ink" />
         {item.toolName} needs permission
       </div>
-      <p className="text-muted-foreground mt-1 text-xs wrap-break-word whitespace-pre-wrap">
+      <p className="mt-1 text-xs wrap-break-word whitespace-pre-wrap text-muted-foreground">
         {item.description}
       </p>
       <div className="mt-2.5 flex flex-wrap gap-1.5">

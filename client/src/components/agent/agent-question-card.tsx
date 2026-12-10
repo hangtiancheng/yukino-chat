@@ -41,7 +41,7 @@ export function AgentQuestionCard({ item }: { item: AgentQuestionItem }) {
     }));
 
   if (item.answered) {
-    return <p className="text-muted-foreground text-xs">Answered</p>;
+    return <p className="text-xs text-muted-foreground">Answered</p>;
   }
 
   const submit = () => {
@@ -55,10 +55,10 @@ export function AgentQuestionCard({ item }: { item: AgentQuestionItem }) {
   return (
     <section
       aria-label="Question from Yukino"
-      className="border-primary/30 bg-card max-w-full min-w-0 rounded-lg border px-3 py-2.5 wrap-anywhere shadow-sm sm:max-w-[85%]"
+      className="max-w-full min-w-0 rounded-lg border border-primary/30 bg-card px-3 py-2.5 wrap-anywhere shadow-sm sm:max-w-[85%]"
     >
-      <div className="text-foreground flex items-center gap-1.5 text-xs font-semibold">
-        <HelpCircle className="text-primary-ink size-3.5" />
+      <div className="flex items-center gap-1.5 text-xs font-semibold text-foreground">
+        <HelpCircle className="size-3.5 text-primary-ink" />
         Yukino needs your input
       </div>
 
@@ -97,9 +97,9 @@ function QuestionRow({ question, draft, onChange }: QuestionRowProps) {
 
   const optionLabel = (label: string, description: string) => (
     <span className="min-w-0">
-      <span className="text-foreground text-xs">{label}</span>
+      <span className="text-xs text-foreground">{label}</span>
       {description && (
-        <span className="text-muted-foreground ml-1.5 text-xs">
+        <span className="ml-1.5 text-xs text-muted-foreground">
           {description}
         </span>
       )}
@@ -125,10 +125,10 @@ function QuestionRow({ question, draft, onChange }: QuestionRowProps) {
 
   return (
     <fieldset className="mt-2 min-w-0">
-      <legend className="text-foreground mb-1 text-xs font-medium">
+      <legend className="mb-1 text-xs font-medium text-foreground">
         {question.question || question.header}
         {question.multiSelect && (
-          <span className="text-muted-foreground ml-1.5 font-normal">
+          <span className="ml-1.5 font-normal text-muted-foreground">
             (select all that apply)
           </span>
         )}
@@ -165,7 +165,7 @@ function QuestionRow({ question, draft, onChange }: QuestionRowProps) {
               }
               className="mt-0.5"
             />
-            <span className="text-muted-foreground shrink-0 text-xs">
+            <span className="shrink-0 text-xs text-muted-foreground">
               Other:
             </span>
             {freeText}
@@ -192,7 +192,7 @@ function QuestionRow({ question, draft, onChange }: QuestionRowProps) {
           ))}
           <label className={rowClass(draft.useOther)}>
             <RadioGroupItem value={OTHER} className="mt-0.5" />
-            <span className="text-muted-foreground shrink-0 text-xs">
+            <span className="shrink-0 text-xs text-muted-foreground">
               Other:
             </span>
             {freeText}
