@@ -9,7 +9,9 @@
 
 @theme inline {
   --font-heading: var(--font-sans);
-  --font-sans: "Sarasa Gothic SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+  --font-sans:
+    "Sarasa Gothic SC", "PingFang SC", "Microsoft YaHei", "Yukino",
+    "Maple Mono", Menlo, "Cascadia Code", sans-serif;
   --font-mono:
     "Yukino", "Maple Mono", Menlo, "Cascadia Code", "Sarasa Gothic SC",
     "PingFang SC", "Microsoft YaHei", monospace;
