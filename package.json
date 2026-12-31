@@ -1,0 +1,83 @@
+{
+  "$schema": "https://json.schemastore.org/package.json",
+  "name": "yukino-chat",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Self-hosted real-time chat with group messaging, WebRTC calls and the Yukino assistant.",
+  "keywords": [
+    "chat",
+    "webrtc",
+    "websocket",
+    "yukino"
+  ],
+  "license": "MIT",
+  "homepage": "https://github.com/hangtiancheng/yukino-chat#readme",
+  "bugs": {
+    "url": "https://github.com/hangtiancheng/yukino-chat/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/hangtiancheng/yukino-chat.git"
+  },
+  "engines": {
+    "node": ">=24",
+    "pnpm": ">=12"
+  },
+  "packageManager": "pnpm@12.31.0",
+  "scripts": {
+    "dev:client": "pnpm -C client dev",
+    "dev:server": "pnpm -C server dev",
+    "dev": "run-p dev:client dev:server",
+    "build:client": "pnpm -C client build",
+    "build:server": "pnpm -C server build",
+    "build": "run-p build:client build:server",
+    "typecheck:client": "pnpm -C client typecheck",
+    "typecheck:server": "pnpm -C server typecheck",
+    "typecheck": "run-p typecheck:client typecheck:server",
+    "lint:client": "pnpm -C client lint",
+    "lint:server": "pnpm -C server lint",
+    "lint": "run-p lint:client lint:server",
+    "lint:fix:client": "pnpm -C client lint:fix",
+    "lint:fix:server": "pnpm -C server lint:fix",
+    "lint:fix": "run-p lint:fix:client lint:fix:server",
+    "format:client": "pnpm -C client format",
+    "format:server": "pnpm -C server format",
+    "format": "run-p format:client format:server",
+    "format:check:client": "pnpm -C client format:check",
+    "format:check:server": "pnpm -C server format:check",
+    "format:check": "run-p format:check:client format:check:server",
+    "test:client": "pnpm -C client test",
+    "test:server": "pnpm -C server test",
+    "test": "run-p test:client test:server",
+    "start": "pnpm -C server start",
+    "db:generate": "pnpm -C server db:generate",
+    "db:deploy": "pnpm -C server db:deploy",
+    "db:migrate": "pnpm -C server db:migrate",
+    "db:status": "pnpm -C server db:status",
+    "db:studio": "pnpm -C server db:studio",
+    "test:http": "pnpm -C server test:http",
+    "test:ws": "pnpm -C server test:ws",
+    "test:live": "pnpm -C server test:live",
+    "setup": "pnpm install --frozen-lockfile && pnpm db:generate",
+    "preview": "pnpm -C client preview",
+    "prisma:generate": "pnpm db:generate",
+    "test:deploy": "node deploy/test.ts",
+    "test:smoke": "pnpm test:ws && pnpm test:http",
+    "check": "pnpm db:generate && pnpm typecheck && pnpm lint && pnpm format:check && pnpm test && pnpm test:deploy && run-p bundle:client bundle:server",
+    "check:fix": "pnpm format && pnpm lint:fix && pnpm check",
+    "dev:web": "pnpm dev:client",
+    "dev:api": "pnpm dev:server",
+    "tc": "pnpm typecheck",
+    "fmt": "pnpm format",
+    "fix": "pnpm check:fix",
+    "verify": "pnpm check",
+    "deploy:help": "node deploy/deploy.ts --help",
+    "bundle:client": "pnpm -C client bundle",
+    "bundle:server": "pnpm -C server bundle",
+    "bootstrap": "pnpm setup"
+  },
+  "devDependencies": {
+    "npm-run-all2": "^9.0.4"
+  }
+}

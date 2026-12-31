@@ -1,0 +1,39 @@
+import { enablePlugin, init } from "@yukino.js/sentry";
+import { PerformancePlugin, ScreenRecordPlugin } from "@yukino.js/sentry/plugins";
+import { ReactErrorBoundary } from "@yukino.js/sentry/react";
+import { QueryClientProvider } from "@tanstack/react-query";
+import { MotionConfig } from "motion/react";
+import { createRoot } from "react-dom/client";
+
+import { Toaster } from "@/components/ui/sonner";
+import { TooltipProvider } from "@/components/ui/tooltip";
+import { queryClient } from "@/lib/query-client";
+import { initTheme } from "@/store/theme";
+import App from "./app";
+import "./index.css";
+
+if (import.meta.env.DEV) {
+  init({ dsn: "/api/log", projectId: "yukino-chat" });
+  enablePlugin(new PerformancePlugin(), new ScreenRecordPlugin());
+}
+
+initTheme();
+
+createRoot(document.getElementById("root")!).render(
+  <ReactErrorBoundary
+    fallback={
+      <div className="flex min-h-dvh items-center justify-center bg-background safe-pt safe-pb">
+        <p className="text-center text-muted-foreground">Something went wrong</p>
+      </div>
+    }
+  >
+    <QueryClientProvider client={queryClient}>
+      <MotionConfig reducedMotion="user">
+        <TooltipProvider delay={300}>
+          <App />
+          <Toaster richColors closeButton />
+        </TooltipProvider>
+      </MotionConfig>
+    </QueryClientProvider>
+  </ReactErrorBoundary>,
+);

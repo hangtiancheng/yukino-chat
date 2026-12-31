@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<zone>
+  <short>Public</short>
+  <description>For use in public areas. You do not trust the other computers on networks to not harm your computer. Only selected incoming connections are accepted.</description>
+  <service name="ssh"/>
+  <service name="dhcpv6-client"/>
+  <service name="http"/>
+  <service name="https"/>
+  <port port="8000" protocol="tcp"/>
+  <port port="3478" protocol="tcp"/>
+  <port port="3478" protocol="udp"/>
+  <port port="49160-49259" protocol="udp"/>
+  <forward/>
+</zone>

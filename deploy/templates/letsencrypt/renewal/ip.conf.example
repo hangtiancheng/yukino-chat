@@ -1,0 +1,18 @@
+version = 5.12.1
+archive_dir = /etc/letsencrypt/archive/${DEPLOY_PUBLIC_HOST}
+cert = /etc/letsencrypt/live/${DEPLOY_PUBLIC_HOST}/cert.pem
+privkey = /etc/letsencrypt/live/${DEPLOY_PUBLIC_HOST}/privkey.pem
+chain = /etc/letsencrypt/live/${DEPLOY_PUBLIC_HOST}/chain.pem
+fullchain = /etc/letsencrypt/live/${DEPLOY_PUBLIC_HOST}/fullchain.pem
+[renewalparams]
+account = <managed-by-certbot>
+preferred_profile = shortlived
+authenticator = webroot
+webroot_path = /var/www/html,
+server = https://acme-v02.api.letsencrypt.org/directory
+key_type = ecdsa
+renew_hook = nginx -t && systemctl reload nginx
+[[webroot_map]]
+${DEPLOY_PUBLIC_HOST} = /var/www/html
+[acme_renewal_info]
+ari_retry_after = <managed-by-certbot>

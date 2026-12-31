@@ -1,0 +1,14 @@
+node_modules/
+dist/
+src/generated/
+static/
+.yukino/
+.env
+*.tsbuildinfo
+coverage/
+prisma-sqlite/*.db
+prisma-sqlite/*.db-journal
+prisma-sqlite/*.db-wal
+prisma-sqlite/*.db-shm
+*.db
+*.db-*

@@ -1,0 +1,18 @@
+[Unit]
+Description=yukino-chat backend
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=/root/yukino-chat/server
+EnvironmentFile=/root/yukino-chat/.env
+ExecStartPre=/root/.local/node24/bin/node -e "if (!process.env.JWT_SECRET?.trim() || process.env.JWT_SECRET === 'yukino-chat-jwt-secret') process.exit(1)"
+Environment=PATH=/root/.local/node24/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+ExecStartPre=/root/yukino-chat/server/node_modules/.bin/prisma migrate deploy
+ExecStart=/root/.local/node24/bin/node dist/index.js
+Restart=on-failure
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target

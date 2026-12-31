@@ -1,0 +1,14 @@
+allowBuilds:
+  '@mongodb-js/zstd': true
+  "@prisma/engines": true
+  better-sqlite3: true
+  esbuild: true
+  node-liblzma: true
+  prisma: true
+  protobufjs: true
+
+packages:
+  - client
+  - server
+
+minimumReleaseAge: 0
